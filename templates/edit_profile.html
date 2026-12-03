@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Student Profile</title>
+</head>
+<body>
+
+    <h1>Edit My Profile</h1>
+
+    <form action="/edit-profile" method="POST">
+
+        <label>Full Name:</label>
+        <input type="text" name="full_name"
+               value="{{ student.full_name }}" required>
+
+        <br><br>
+
+        <label>University:</label>
+        <input type="text" name="university"
+               value="{{ student.university }}">
+
+        <br><br>
+
+        <label>Major:</label>
+        <input type="text" name="major"
+               value="{{ student.major }}">
+
+        <br><br>
+
+        <label>Graduation Year:</label>
+        <input type="number" name="graduation_year"
+               value="{{ student.graduation_year }}">
+
+        <br><br>
+
+        <label>Skills:</label>
+        <input type="text" name="skills"
+               value="{{ student.skills }}">
+
+        <br><br>
+
+        <label>CV Link:</label>
+        <input type="text" name="cv_link"
+               value="{{ student.cv_link }}">
+
+        <br><br>
+
+        <button type="submit">Save Changes</button>
+
+    </form>
+
+    <br>
+
+    <a href="/login">Back to Dashboard</a>
+
+</body>
+</html>

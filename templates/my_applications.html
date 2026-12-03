@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Applications</title>
+</head>
+<body>
+
+    <h1>My Applications</h1>
+
+    <h2>Track Your Applications</h2>
+
+    {% if applications %}
+
+        <table border="1" cellpadding="10">
+
+            <tr>
+                <th>Internship Title</th>
+                <th>Company Name</th>
+                <th>Applied At</th>
+                <th>Status</th>
+            </tr>
+
+            {% for application in applications %}
+
+            <tr>
+                <td>{{ application.internship_title }}</td>
+                <td>{{ application.company_name }}</td>
+                <td>{{ application.applied_at }}</td>
+                <td>{{ application.status }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>You have not applied for any internships yet.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="/login">Back to Dashboard</a>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+</head>
+<body>
+
+    <h1>Welcome to Internship & Career Portal</h1>
+
+    <h2>Student Dashboard</h2>
+
+    <h3>Welcome, {{ student.full_name }}!</h3>
+
+    <hr>
+
+    <h3>My Profile</h3>
+
+    <p><strong>Full Name:</strong> {{ student.full_name }}</p>
+    <p><strong>University:</strong> {{ student.university }}</p>
+    <p><strong>Major:</strong> {{ student.major }}</p>
+    <p><strong>Graduation Year:</strong> {{ student.graduation_year }}</p>
+    <p><strong>Skills:</strong> {{ student.skills }}</p>
+    <p><strong>CV Link:</strong>
+        <a href="{{ student.cv_link }}">{{ student.cv_link }}</a>
+    </p>
+
+    <hr>
+
+    <h3>Browse Internships</h3>
+    <p>Explore available internship opportunities.</p>
+
+    <h3>My Applications</h3>
+    <p>Track your internship applications.</p>
+
+    <br>
+
+    <a href="/edit-profile">
+        <button type="button">Edit My Profile</button>
+    </a>
+
+    <a href="/internships">
+        <button type="button">Browse Internships</button>
+    </a>
+
+    <a href="/my-applications">
+        <button type="button">My Applications</button>
+    </a>
+
+    <br><br>
+
+    <a href="/logout">Logout</a>
+
+</body>
+</html>

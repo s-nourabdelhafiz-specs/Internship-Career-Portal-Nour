@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ internship.title }} | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+
+  <main class="page page-details">
+    <p class="back"><a href="{{ url_for('internship.browse') }}">&larr; All internships</a></p>
+
+    <header class="details-head">
+      <h1>{{ internship.title }}</h1>
+      <p class="company">{{ internship.companyName }}</p>
+    </header>
+
+    <dl class="facts">
+      <div><dt>Location</dt><dd>{{ internship.location or 'Not specified' }}</dd></div>
+      <div><dt>Work type</dt><dd>{{ internship.workType or 'Not specified' }}</dd></div>
+      <div><dt>Duration</dt><dd>{{ internship.duration or 'Not specified' }}</dd></div>
+      <div><dt>Stipend</dt>
+        <dd>{% if internship.stipend %}{{ '{:,.0f}'.format(internship.stipend) }} EGP{% else %}Not listed{% endif %}</dd></div>
+      <div><dt>Industry</dt><dd>{{ internship.industry or 'Not specified' }}</dd></div>
+      <div><dt>Apply by</dt><dd>{{ internship.deadline.strftime('%d %b %Y') }}</dd></div>
+    </dl>
+
+    <section class="block">
+      <h2>About the internship</h2>
+      <p class="prose">{{ internship.description or 'No description provided.' }}</p>
+    </section>
+
+    <section class="block">
+      <h2>Requirements</h2>
+      {% if internship.requirements %}
+        <ul class="checklist">
+          {% for line in internship.requirements.splitlines() if line.strip() %}
+            <li>{{ line.strip() }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="prose">No specific requirements listed.</p>
+      {% endif %}
+    </section>
+
+    <section class="block">
+      <h2>Recruiter contact</h2>
+      <p class="prose">
+        {{ internship.companyName }}<br>
+        <a href="mailto:{{ internship.contactEmail }}">{{ internship.contactEmail }}</a>
+        {% if internship.websiteURL and internship.websiteURL.startswith(('http://', 'https://')) %}
+          <br><a href="{{ internship.websiteURL }}" rel="noopener noreferrer" target="_blank">{{ internship.websiteURL }}</a>
+        {% endif %}
+      </p>
+      {% if internship.companyDescription %}
+        <p class="prose muted">{{ internship.companyDescription }}</p>
+      {% endif %}
+    </section>
+
+    <section class="apply-bar">
+      {% if session.get('role') == 'Student' %}
+        <!-- Apply flow is implemented by Hagar (FR-09). -->
+        <a class="btn btn-primary" href="/apply/{{ internship.postingID }}">Apply now</a>
+      {% elif not session.get('user_id') %}
+        <!-- UC-05 3a: guests are sent to the login page -->
+        <a class="btn btn-primary" href="/login?next={{ url_for('internship.details', posting_id=internship.postingID)|urlencode }}">Log in to apply</a>
+        <p class="muted">You need a student account to apply.</p>
+      {% else %}
+        <p class="muted">Only student accounts can apply for internships.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

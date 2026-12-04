@@ -1,62 +1,101 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from models.application import Application, get_student_applications
-from models.student import update_student
-from db import get_connection
+from models.internship import Internship
+from models.student import get_student_by_user_id, update_student
 
 student_bp = Blueprint("student", __name__, url_prefix="/student")
 
 
-def get_current_student_id():
-    if session.get("student_id"):
-        return session.get("student_id")
+def get_current_student():
+    if session.get("role") != "Student":
+        return None
     user_id = session.get("user_id")
     if not user_id:
         return None
-    db = get_connection()
-    cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT student_id FROM students WHERE user_id = %s", (user_id,))
-    row = cursor.fetchone()
-    cursor.close()
-    db.close()
-    if row:
-        session["student_id"] = row["student_id"]
-        return row["student_id"]
-    return None
+    student = get_student_by_user_id(user_id)
+    if student:
+        session["student_id"] = student["student_id"]
+    return student
+
+
+@student_bp.route("/dashboard")
+def dashboard():
+    student = get_current_student()
+    if not student:
+        flash("Please log in as a student.", "error")
+        return redirect("/login")
+    return render_template("student_dashboard.html", student=student)
+
+
+@student_bp.route("/edit-profile", methods=["GET", "POST"])
+def edit_profile():
+    student = get_current_student()
+    if not student:
+        flash("Please log in as a student.", "error")
+        return redirect("/login")
+
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        university = request.form.get("university", "").strip()
+        major = request.form.get("major", "").strip()
+        graduation_year = request.form.get("graduation_year") or None
+        skills = request.form.get("skills", "").strip()
+        cv_link = request.form.get("cv_link", "").strip()
+
+        if not full_name:
+            flash("Full name is required.", "error")
+            return render_template("edit_profile.html", student=student)
+
+        update_student(
+            session["user_id"],
+            full_name,
+            university,
+            major,
+            graduation_year,
+            skills,
+            cv_link,
+        )
+        flash("Profile updated successfully.", "success")
+        return redirect(url_for("student.dashboard"))
+
+    return render_template("edit_profile.html", student=student)
+
+
+@student_bp.route("/my-applications")
+def my_applications():
+    student = get_current_student()
+    if not student:
+        flash("Please log in as a student.", "error")
+        return redirect("/login")
+
+    applications = get_student_applications(student["student_id"])
+    return render_template("my_applications.html", applications=applications)
 
 
 @student_bp.route("/apply/<int:posting_id>", methods=["GET", "POST"])
-def apply_internship(posting_id):
-    if session.get("role") != "Student":
-        return redirect(url_for("auth.login"))
+def apply(posting_id):
+    student = get_current_student()
+    if not student or not student.get("student_id"):
+        flash("Please log in as a student to apply.", "error")
+        return redirect("/login")
+
+    student_id = student["student_id"]
+    internship = Internship.get_by_id(posting_id)
+    if not internship:
+        flash("Internship not found.", "error")
+        return redirect(url_for("student.dashboard"))
+
     if request.method == "POST":
-        student_id = get_current_student_id()
-        cover_letter = request.form.get("cover_letter") or request.form.get("coverLetter", "")
-        success, msg = Application.submit(student_id, posting_id, cover_letter)
-        flash(msg)
+        cover_letter = request.form.get("cover_letter", "").strip()
+        success, message = Application.submit(student_id, posting_id, cover_letter)
+        flash(message, "success" if success else "error")
         if success:
-            return redirect(url_for("student.dashboard"))
-    return render_template("apply_internship.html", posting_id=posting_id)
+            return redirect(url_for("student.my_applications"))
+        return redirect(url_for("student.apply", posting_id=posting_id))
 
+    eligible, message = Application.check_eligibility(student_id, posting_id)
+    if not eligible:
+        flash(message, "error")
+        return redirect(url_for("student.dashboard"))
 
-def edit_student_profile(user_id):
-    full_name = request.form["full_name"]
-    university = request.form.get("university")
-    major = request.form.get("major")
-    graduation_year = request.form.get("graduation_year") or None
-    skills = request.form.get("skills")
-    cv_link = request.form.get("cv_link")
-
-    update_student(
-        user_id,
-        full_name,
-        university,
-        major,
-        graduation_year,
-        skills,
-        cv_link,
-    )
-
-
-def track_applications(student_id):
-    applications = get_student_applications(student_id)
-    return applications
+    return render_template("apply_internship.html", internship=internship)

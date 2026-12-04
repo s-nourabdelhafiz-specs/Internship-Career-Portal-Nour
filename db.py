@@ -1,9 +1,8 @@
 import mysql.connector
-
 from config import Config
 
 
-def get_connection():
+def get_db_connection():
     return mysql.connector.connect(
         host=Config.DB_HOST,
         port=Config.DB_PORT,
@@ -11,3 +10,6 @@ def get_connection():
         password=Config.DB_PASSWORD,
         database=Config.DB_NAME,
     )
+
+
+get_connection = get_db_connection

@@ -1,5 +1,6 @@
-from datetime import date
-from db import get_connection
+from datetime import date, datetime
+import mysql.connector
+from db import get_db_connection
 
 
 class Application:
@@ -33,42 +34,55 @@ class Application:
 
     @staticmethod
     def check_eligibility(student_id, posting_id):
-        db = get_connection()
-        cursor = db.cursor(dictionary=True)
+        if not student_id:
+            return False, "Student session is missing. Please log in again."
 
-        cursor.execute("SELECT cv_link FROM students WHERE student_id = %s", (student_id,))
-        student = cursor.fetchone()
-        if not student or not student["cv_link"]:
-            cursor.close()
-            db.close()
-            return False, "Please add your CV link to your profile before applying."
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                "SELECT cv_link FROM students WHERE student_id = %s",
+                (student_id,),
+            )
+            student = cursor.fetchone()
+            if not student or not student.get("cv_link"):
+                return False, "Please add your CV link to your profile before applying."
 
-        cursor.execute(
-            "SELECT deadline, status FROM internships WHERE posting_id = %s",
-            (posting_id,),
-        )
-        internship = cursor.fetchone()
-        if not internship or internship["status"] != "Active":
-            cursor.close()
-            db.close()
-            return False, "This internship is no longer active."
-        if str(internship["deadline"]) < str(date.today()):
-            cursor.close()
-            db.close()
-            return False, "The application deadline has passed."
+            cursor.execute(
+                "SELECT deadline, status FROM internships WHERE posting_id = %s",
+                (posting_id,),
+            )
+            internship = cursor.fetchone()
+            if not internship or internship.get("status") != "Active":
+                return False, "This internship is no longer active."
 
-        cursor.execute(
-            "SELECT application_id FROM applications WHERE student_id = %s AND posting_id = %s",
-            (student_id, posting_id),
-        )
-        if cursor.fetchone():
-            cursor.close()
-            db.close()
-            return False, "You have already applied for this internship."
+            deadline = internship.get("deadline")
+            if not deadline:
+                return False, "This internship does not have a valid deadline."
 
-        cursor.close()
-        db.close()
-        return True, "Eligible"
+            if isinstance(deadline, datetime):
+                deadline_date = deadline.date()
+            elif isinstance(deadline, date):
+                deadline_date = deadline
+            else:
+                deadline_date = date.fromisoformat(str(deadline)[:10])
+
+            if deadline_date < date.today():
+                return False, "The application deadline has passed."
+
+            cursor.execute(
+                "SELECT application_id FROM applications WHERE student_id = %s AND posting_id = %s",
+                (student_id, posting_id),
+            )
+            if cursor.fetchone():
+                return False, "You have already applied for this internship."
+
+            return True, "Eligible"
+        except Exception as exc:
+            return False, f"Error checking eligibility: {exc}"
+        finally:
+            cursor.close()
+            conn.close()
 
     @staticmethod
     def submit(student_id, posting_id, cover_letter):
@@ -76,77 +90,91 @@ class Application:
         if not eligible:
             return False, message
 
-        db = get_connection()
-        cursor = db.cursor()
-        cursor.execute(
-            "INSERT INTO applications (student_id, posting_id, cover_letter, status) VALUES (%s, %s, %s, 'Pending')",
-            (student_id, posting_id, cover_letter),
-        )
-        db.commit()
-        cursor.close()
-        db.close()
-        return True, "Application submitted successfully."
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "INSERT INTO applications (student_id, posting_id, cover_letter, status) VALUES (%s, %s, %s, 'Pending')",
+                (student_id, posting_id, cover_letter),
+            )
+            conn.commit()
+            return True, "Application submitted successfully."
+        except mysql.connector.IntegrityError:
+            conn.rollback()
+            return False, "You have already applied for this internship."
+        except Exception as exc:
+            conn.rollback()
+            return False, f"Failed to submit application: {exc}"
+        finally:
+            cursor.close()
+            conn.close()
 
     @staticmethod
     def get_applicants_by_posting(posting_id):
-        db = get_connection()
-        cursor = db.cursor(dictionary=True)
-        query = """
-            SELECT a.application_id, a.student_id, a.posting_id, a.cover_letter, a.status, a.applied_at,
-                   s.full_name, s.university, s.major, s.graduation_year, s.skills, s.cv_link
-            FROM applications a
-            JOIN students s ON a.student_id = s.student_id
-            WHERE a.posting_id = %s
-            ORDER BY a.applied_at DESC
-        """
-        cursor.execute(query, (posting_id,))
-        rows = cursor.fetchall()
-        cursor.close()
-        db.close()
-        return [Application(**row) for row in rows]
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        try:
+            query = """
+                SELECT a.application_id, a.student_id, a.posting_id, a.cover_letter, a.status, a.applied_at,
+                       s.full_name, s.university, s.major, s.graduation_year, s.skills, s.cv_link
+                FROM applications a
+                JOIN students s ON a.student_id = s.student_id
+                WHERE a.posting_id = %s
+                ORDER BY a.applied_at DESC
+            """
+            cursor.execute(query, (posting_id,))
+            rows = cursor.fetchall()
+            return [Application(**row) for row in rows]
+        finally:
+            cursor.close()
+            conn.close()
 
     @staticmethod
-    def update_status(application_id, new_status, employer_id):
-        db = get_connection()
-        cursor = db.cursor()
-        query = """
-            UPDATE applications a
-            JOIN internships i ON a.posting_id = i.posting_id
-            SET a.status = %s
-            WHERE a.application_id = %s AND i.employer_id = %s
-        """
-        cursor.execute(query, (new_status, application_id, employer_id))
-        updated = cursor.rowcount > 0
-        db.commit()
-        cursor.close()
-        db.close()
-        return updated
+    def update_status(application_id, new_status, posting_id, employer_id):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        try:
+            query = """
+                UPDATE applications a
+                JOIN internships i ON a.posting_id = i.posting_id
+                SET a.status = %s
+                WHERE a.application_id = %s
+                  AND a.posting_id = %s
+                  AND i.employer_id = %s
+            """
+            cursor.execute(query, (new_status, application_id, posting_id, employer_id))
+            updated = cursor.rowcount > 0
+            conn.commit()
+            return updated
+        except Exception:
+            conn.rollback()
+            return False
+        finally:
+            cursor.close()
+            conn.close()
 
 
 def get_student_applications(student_id):
-    connection = get_connection()
+    connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
-
-    query = """
-    SELECT
-        applications.application_id,
-        internships.title AS internship_title,
-        employers.company_name,
-        applications.applied_at,
-        applications.status
-    FROM applications
-    JOIN internships
-        ON applications.posting_id = internships.posting_id
-    JOIN employers
-        ON internships.employer_id = employers.employer_id
-    WHERE applications.student_id = %s
-    ORDER BY applications.applied_at DESC
-    """
-
-    cursor.execute(query, (student_id,))
-    applications = cursor.fetchall()
-
-    cursor.close()
-    connection.close()
-
-    return applications
+    try:
+        query = """
+        SELECT
+            applications.application_id,
+            internships.title AS internship_title,
+            employers.company_name,
+            applications.applied_at,
+            applications.status
+        FROM applications
+        JOIN internships
+            ON applications.posting_id = internships.posting_id
+        JOIN employers
+            ON internships.employer_id = employers.employer_id
+        WHERE applications.student_id = %s
+        ORDER BY applications.applied_at DESC
+        """
+        cursor.execute(query, (student_id,))
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+        connection.close()

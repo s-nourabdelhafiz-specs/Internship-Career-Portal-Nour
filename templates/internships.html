@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internships | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+
+  <main class="page">
+    <h1>Find an internship</h1>
+
+    <!-- FR-06 search + FR-07 filters: plain GET form, works without JavaScript -->
+    <form class="finder" method="get" action="{{ url_for('internship.browse') }}">
+      <div class="field field-search">
+        <label for="q">Search by title, company, or keyword</label>
+        <input id="q" name="q" type="search" value="{{ keyword }}" placeholder="e.g. frontend, ABC Company">
+      </div>
+
+      <div class="field">
+        <label for="location">Location</label>
+        <select id="location" name="location">
+          <option value="">Any location</option>
+          {% for v in options.locations %}
+            <option value="{{ v }}" {{ 'selected' if selected.location == v }}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="work_type">Work type</label>
+        <select id="work_type" name="work_type">
+          <option value="">Any work type</option>
+          {% for v in options.work_types %}
+            <option value="{{ v }}" {{ 'selected' if selected.work_type == v }}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="industry">Industry</label>
+        <select id="industry" name="industry">
+          <option value="">Any industry</option>
+          {% for v in options.industries %}
+            <option value="{{ v }}" {{ 'selected' if selected.industry == v }}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="duration">Duration</label>
+        <select id="duration" name="duration">
+          <option value="">Any duration</option>
+          {% for v in options.durations %}
+            <option value="{{ v }}" {{ 'selected' if selected.duration == v }}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="finder-actions">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if is_filtered %}
+          <a class="btn btn-quiet" href="{{ url_for('internship.browse') }}">Reset filters</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <p class="result-count" aria-live="polite">
+      {{ internships|length }} internship{{ '' if internships|length == 1 else 's' }}
+      {{ 'match your search' if is_filtered else 'open now' }}
+    </p>
+
+    {% if internships %}
+      <ul class="listing">
+        {% for i in internships %}
+          <li class="row">
+            <div class="row-main">
+              <h2><a href="{{ url_for('internship.details', posting_id=i.postingID) }}">{{ i.title }}</a></h2>
+              <p class="company">{{ i.companyName }}</p>
+              <p class="tags">
+                {% if i.location %}<span class="tag">{{ i.location }}</span>{% endif %}
+                {% if i.workType %}<span class="tag tag-{{ i.workType|lower|replace('-', '') }}">{{ i.workType }}</span>{% endif %}
+                {% if i.industry %}<span class="tag">{{ i.industry }}</span>{% endif %}
+                {% if i.duration %}<span class="tag">{{ i.duration }}</span>{% endif %}
+              </p>
+            </div>
+            <div class="row-side">
+              <p class="stipend">
+                {% if i.stipend %}{{ '{:,.0f}'.format(i.stipend) }} EGP<span class="per"> stipend</span>{% else %}Stipend not listed{% endif %}
+              </p>
+              <p class="deadline">Apply by {{ i.deadline.strftime('%d %b %Y') }}</p>
+              <a class="btn btn-small" href="{{ url_for('internship.details', posting_id=i.postingID) }}">View details</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <section class="empty">
+        {% if is_filtered %}
+          <h2>No internships found</h2>
+          <p>Nothing matches those filters. Try different keywords or clear the filters.</p>
+          <a class="btn btn-primary" href="{{ url_for('internship.browse') }}">Reset filters</a>
+        {% else %}
+          <h2>No internships available at the moment</h2>
+          <p>New postings appear here as soon as employers publish them. Check back soon.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

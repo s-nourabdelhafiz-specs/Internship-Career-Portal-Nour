@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard{% endblock %}
+{% block content %}
+<h1>Employer Dashboard</h1>
+<p><a href="{{ url_for('employer.post_internship') }}">Post New Internship</a></p>
+
+<h2>Your Internship Postings</h2>
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Title</th>
+        <th>Location</th>
+        <th>Duration</th>
+        <th>Deadline</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    {% for item in internships %}
+    <tr>
+        <td>{{ item.title }}</td>
+        <td>{{ item.location }}</td>
+        <td>{{ item.duration }}</td>
+        <td>{{ item.deadline }}</td>
+        <td>{{ item.status }}</td>
+        <td><a href="{{ url_for('employer.view_applicants', posting_id=item.posting_id) }}">View Applicants</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

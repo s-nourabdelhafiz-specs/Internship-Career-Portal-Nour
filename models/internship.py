@@ -1,73 +1,102 @@
 from datetime import date
-import mysql.connector
-from mysql.connector import Error
-
-class DatabaseConnection:
-    _instance = None
-
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super(DatabaseConnection, cls).__new__(cls)
-        return cls._instance
-
-    def __init__(self):
-        if not hasattr(self, "connection") or self.connection is None:
-            try:
-                self.connection = mysql.connector.connect(
-                    host="localhost",
-                    user="root",
-                    password="",
-                    database="internship_portal"
-                )
-            except Error as e:
-                print("Error connecting to MySQL:", e)
-                self.connection = None
-
-    def get_connection(self):
-        return self.connection
+from db import get_connection
 
 
 class Internship:
-    def __init__(self, postingID, employerID, title, description, qualifications, location, workType, duration, stipend, deadline, status, createdAt=None, industry=None):
-        self.postingID = postingID
-        self.employerID = employerID
+    def __init__(
+        self,
+        posting_id,
+        employer_id,
+        title,
+        description,
+        requirements,
+        location,
+        work_type,
+        industry,
+        duration,
+        stipend,
+        deadline,
+        status,
+        created_at=None,
+    ):
+        self.posting_id = posting_id
+        self.employer_id = employer_id
         self.title = title
         self.description = description
-        self.qualifications = qualifications
+        self.requirements = requirements
         self.location = location
-        self.workType = workType
+        self.work_type = work_type
+        self.industry = industry
         self.duration = duration
         self.stipend = stipend
         self.deadline = deadline
         self.status = status
-        self.createdAt = createdAt
-        self.industry = industry
+        self.created_at = created_at
 
     @staticmethod
-    def create(employer_id, title, description, qualifications, location, work_type, duration, stipend, deadline, industry):
+    def create(
+        employer_id,
+        title,
+        description,
+        requirements,
+        location,
+        work_type,
+        duration,
+        stipend,
+        deadline,
+        industry,
+    ):
         if str(deadline) < str(date.today()):
             return False, "Deadline must be in the future."
-        db = DatabaseConnection().get_connection()
+        db = get_connection()
         cursor = db.cursor()
         query = """
-            INSERT INTO Internships (employerID, title, description, qualifications, location, workType, duration, stipend, deadline, status, industry)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'Active', %s)
+            INSERT INTO internships
+            (employer_id, title, description, requirements, location, work_type, industry, duration, stipend, deadline, status)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Active')
         """
-        cursor.execute(query, (employer_id, title, description, qualifications, location, work_type, duration, stipend, deadline, industry))
+        cursor.execute(
+            query,
+            (
+                employer_id,
+                title,
+                description,
+                requirements,
+                location,
+                work_type,
+                industry,
+                duration,
+                stipend,
+                deadline,
+            ),
+        )
         db.commit()
+        cursor.close()
+        db.close()
         return True, "Internship posted successfully."
 
     @staticmethod
     def get_by_employer(employer_id):
-        db = DatabaseConnection().get_connection()
+        db = get_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Internships WHERE employerID = %s ORDER BY createdAt DESC", (employer_id,))
+        cursor.execute(
+            "SELECT * FROM internships WHERE employer_id = %s ORDER BY created_at DESC",
+            (employer_id,),
+        )
         rows = cursor.fetchall()
+        cursor.close()
+        db.close()
         return [Internship(**row) for row in rows]
 
     @staticmethod
     def verify_ownership(posting_id, employer_id):
-        db = DatabaseConnection().get_connection()
+        db = get_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT postingID FROM Internships WHERE postingID = %s AND employerID = %s", (posting_id, employer_id))
-        return cursor.fetchone() is not None
+        cursor.execute(
+            "SELECT posting_id FROM internships WHERE posting_id = %s AND employer_id = %s",
+            (posting_id, employer_id),
+        )
+        result = cursor.fetchone() is not None
+        cursor.close()
+        db.close()
+        return result

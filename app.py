@@ -4,11 +4,12 @@ from internship_controller import internship_bp
 from controllers.student_controller import student_bp
 from controllers.employer_controller import employer_bp
 
-app = Flask(
+ app = Flask(
     __name__,
-    template_folder="views/templates",
-    static_folder="views/static"
+    template_folder="templates",
+    static_folder="static"
 )
+
 app.config.from_object(Config)
 
 app.register_blueprint(internship_bp)

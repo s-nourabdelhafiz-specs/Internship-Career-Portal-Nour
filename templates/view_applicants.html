@@ -18,16 +18,16 @@
     </tr>
     {% for app in applicants %}
     <tr>
-        <td>{{ app.fullName }}</td>
+        <td>{{ app.full_name }}</td>
         <td>{{ app.university }}</td>
         <td>{{ app.major }}</td>
-        <td>{{ app.graduationYear }}</td>
+        <td>{{ app.graduation_year }}</td>
         <td>{{ app.skills }}</td>
-        <td><a href="{{ app.cvLink }}" target="_blank">Open CV</a></td>
-        <td>{{ app.coverLetter }}</td>
+        <td><a href="{{ app.cv_link }}" target="_blank">Open CV</a></td>
+        <td>{{ app.cover_letter }}</td>
         <td>{{ app.status }}</td>
         <td>
-            <form method="POST" action="{{ url_for('employer.update_status', application_id=app.applicationID, posting_id=posting_id) }}">
+            <form method="POST" action="{{ url_for('employer.update_status', application_id=app.application_id, posting_id=posting_id) }}">
                 <select name="status">
                     <option value="Pending">Pending</option>
                     <option value="Shortlisted">Shortlisted</option>

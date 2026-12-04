@@ -1,7 +1,7 @@
 import os
 
 from flask import Flask, redirect, url_for
-
+from controllers.internship_controller import internship_bp
 from config import Config
 from controllers.internship_controller import internship_bp
 # from controllers.auth_controller import auth_bp          # Nour
@@ -18,10 +18,10 @@ def create_app():
     for path in (TEMPLATE_DIR, STATIC_DIR):
         if not os.path.isdir(path):
             raise RuntimeError(f"Missing folder: {path}  (expected views/templates and views/static)")
-
+    app = Flask(__name__, template_folder="templates", static_folder="static")
     app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR)
     app.config.from_object(Config)
-
+    app.register_blueprint(internship_bp)
     app.register_blueprint(internship_bp)
     # app.register_blueprint(auth_bp)
     # app.register_blueprint(student_bp)
@@ -35,6 +35,7 @@ def create_app():
 
 
 app = create_app()
-
+if __name__ == "__main__":
+       app.run(debug=os.getenv("FLASK_DEBUG") == "1")
 if __name__ == "__main__":
     app.run(debug=True)

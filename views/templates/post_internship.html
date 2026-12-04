@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Post Internship{% endblock %}
+{% block content %}
+<h1>Post New Internship</h1>
+<form method="POST">
+    <label for="title">Job Title:</label><br>
+    <input type="text" id="title" name="title" required><br><br>
+
+    <label for="industry">Industry:</label><br>
+    <input type="text" id="industry" name="industry" required><br><br>
+
+    <label for="location">Location:</label><br>
+    <input type="text" id="location" name="location" required><br><br>
+
+    <label for="workType">Work Type:</label><br>
+    <select id="workType" name="workType">
+        <option value="On-site">On-site</option>
+        <option value="Remote">Remote</option>
+        <option value="Hybrid">Hybrid</option>
+    </select><br><br>
+
+    <label for="duration">Duration:</label><br>
+    <input type="text" id="duration" name="duration" required><br><br>
+
+    <label for="stipend">Stipend:</label><br>
+    <input type="number" id="stipend" name="stipend" required><br><br>
+
+    <label for="deadline">Application Deadline:</label><br>
+    <input type="date" id="deadline" name="deadline" required><br><br>
+
+    <label for="description">Description:</label><br>
+    <textarea id="description" name="description" rows="4" cols="40" required></textarea><br><br>
+
+    <label for="qualifications">Qualifications:</label><br>
+    <textarea id="qualifications" name="qualifications" rows="4" cols="40" required></textarea><br><br>
+
+    <input type="submit" value="Publish Internship">
+</form>
+{% endblock %}

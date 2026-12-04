@@ -1,4 +1,4 @@
-from models.db import get_connection
+from database.db import fetch_all
 
 # A posting is visible to students only when it is Active AND not expired (UC-02).
 _OPEN_CONDITION = "i.status = 'Active' AND i.deadline >= CURDATE()"
@@ -48,7 +48,7 @@ class Internship:
             params.append(duration)
 
         sql += " ORDER BY i.deadline ASC, i.postingID DESC"
-        return Internship._fetch_all(sql, params)
+        return fetch_all(sql, params)
 
     @staticmethod
     def get_filter_options():
@@ -58,7 +58,7 @@ class Internship:
                             ("work_types", "workType"),
                             ("industries", "industry"),
                             ("durations", "duration")):
-            rows = Internship._fetch_all(
+            rows = fetch_all(
                 f"SELECT DISTINCT i.{column} AS value FROM Internships i "
                 f"WHERE {_OPEN_CONDITION} AND i.{column} IS NOT NULL "
                 f"AND i.{column} <> '' ORDER BY i.{column}", [])
@@ -82,16 +82,6 @@ class Internship:
             "JOIN Users u ON u.userID = e.userID "
             "WHERE i.postingID = %s"
         )
-        rows = Internship._fetch_all(sql, [posting_id])
+        rows = fetch_all(sql, [posting_id])
         return rows[0] if rows else None
-
-    # ---------- helper ----------
-    @staticmethod
-    def _fetch_all(sql, params):
-        conn = get_connection()
-        try:
-            cursor = conn.cursor(dictionary=True)
-            cursor.execute(sql, params)
-            return cursor.fetchall()
-        finally:
             conn.close()

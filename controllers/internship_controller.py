@@ -28,7 +28,7 @@ _NAV_ENDPOINTS = {
     "employer_dashboard": ("employer.dashboard", "employer.employer_dashboard"),
     "faq": ("main.faq", "faq"),
 }
-_APPLY_ENDPOINT = "student.apply_internship"  # Hagar - FR-09
+_APPLY_ENDPOINT = "student.apply"  # Hagar - FR-09
 
 
 def _endpoint_url(candidates, **values):

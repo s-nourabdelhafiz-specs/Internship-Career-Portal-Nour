@@ -1,109 +1,14 @@
 
-from flask import Blueprint, request, session, redirect, url_for, flash, render_template
-import bcrypt
 
-from models.user import create_user, get_user_by_email
-from models.student import create_student
+from flask import Blueprint, render_template, redirect, url_for, session, flash
 
-
-auth_bp = Blueprint("auth", __name__)
+admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
-@auth_bp.route("/register", methods=["GET", "POST"])
-def register_student():
-    if request.method == "GET":
-        return render_template("register.html")
-
-    full_name = request.form["full_name"].strip()
-    email = request.form["email"].strip().lower()
-    password = request.form["password"]
-
-    university = request.form.get("university")
-    major = request.form.get("major")
-    graduation_year = request.form.get("graduation_year") or None
-    skills = request.form.get("skills")
-    cv_link = request.form.get("cv_link")
-
-    if get_user_by_email(email):
-        flash("This email is already registered.", "error")
-        return redirect(url_for("auth.register_student"))
-
-    password_hash = bcrypt.hashpw(
-        password.encode("utf-8"),
-        bcrypt.gensalt()
-    ).decode("utf-8")
-
-    try:
-        user_id = create_user(email, password_hash, "Student")
-
-        create_student(
-            user_id,
-            full_name,
-            university,
-            major,
-            graduation_year,
-            skills,
-            cv_link
-        )
-
-        flash("Registration successful. Please log in.", "success")
+@admin_bp.route("/dashboard")
+def dashboard():
+    if session.get("role") != "Admin":
+        flash("Please log in as an admin.", "error")
         return redirect(url_for("auth.login"))
 
-    except Exception:
-        flash("Registration failed. Please try again.", "error")
-        return redirect(url_for("auth.register_student"))
-
-
-@auth_bp.route("/login", methods=["GET", "POST"])
-def login():
-    if request.method == "GET":
-        return render_template("login.html")
-
-    email = request.form["email"].strip().lower()
-    password = request.form["password"]
-
-    user = get_user_by_email(email)
-
-    if not user:
-        flash("Invalid email or password.", "error")
-        return redirect(url_for("auth.login"))
-
-    if user["account_status"] != "Active":
-        flash("Your account is not active.", "error")
-        return redirect(url_for("auth.login"))
-
-    try:
-        password_valid = bcrypt.checkpw(
-            password.encode("utf-8"),
-            user["password_hash"].encode("utf-8")
-        )
-    except ValueError:
-        password_valid = False
-
-    if not password_valid:
-        flash("Invalid email or password.", "error")
-        return redirect(url_for("auth.login"))
-
-    session.clear()
-    session["user_id"] = user["user_id"]
-    session["role"] = user["role"]
-
-    if user["role"] == "Student":
-        return redirect(url_for("student.dashboard"))
-
-    if user["role"] == "Employer":
-        return redirect(url_for("employer.dashboard"))
-
-    if user["role"] == "Admin":
-        return redirect(url_for("admin.dashboard"))
-
-    session.clear()
-    flash("Unknown account role.", "error")
-    return redirect(url_for("auth.login"))
-
-
-@auth_bp.route("/logout")
-def logout():
-    session.clear()
-    flash("You have been logged out.", "success")
-    return redirect(url_for("auth.login"))
+    return render_template("admin_dashboard.html")

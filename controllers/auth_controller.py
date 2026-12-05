@@ -14,15 +14,19 @@ def register_student():
     if request.method == "GET":
         return render_template("register.html")
 
-    full_name = request.form["full_name"].strip()
-    email = request.form["email"].strip().lower()
-    password = request.form["password"]
+    full_name = request.form.get("full_name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
 
-    university = request.form.get("university")
-    major = request.form.get("major")
+    university = request.form.get("university", "").strip()
+    major = request.form.get("major", "").strip()
     graduation_year = request.form.get("graduation_year") or None
-    skills = request.form.get("skills")
-    cv_link = request.form.get("cv_link")
+    skills = request.form.get("skills", "").strip()
+    cv_link = request.form.get("cv_link", "").strip()
+
+    if not full_name or not email or not password:
+        flash("Please fill in all required fields.", "error")
+        return redirect(url_for("auth.register_student"))
 
     try:
         existing_user = get_user_by_email(email)
@@ -52,9 +56,8 @@ def register_student():
         return redirect(url_for("auth.login"))
 
     except Exception as e:
-        print("REGISTRATION ERROR:", e)
-        flash("Registration failed. Please try again.", "error")
-        return redirect(url_for("auth.register_student"))
+        print("REGISTRATION ERROR:", repr(e))
+        return f"REGISTRATION ERROR: {repr(e)}", 500
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -62,8 +65,8 @@ def login():
     if request.method == "GET":
         return render_template("login.html")
 
-    email = request.form["email"].strip().lower()
-    password = request.form["password"]
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
 
     try:
         user = get_user_by_email(email)
@@ -106,7 +109,7 @@ def login():
         return redirect(url_for("auth.login"))
 
     except Exception as e:
-        print("LOGIN ERROR:", e)
+        print("LOGIN ERROR:", repr(e))
         flash("Something went wrong. Please try again.", "error")
         return redirect(url_for("auth.login"))
 

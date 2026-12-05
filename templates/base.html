@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Internship Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{{ url_for('internship.browse') }}">Browse Internships</a>
+            {% if session.get('role') == 'Employer' %}
+                <a href="{{ url_for('employer.dashboard') }}">Employer Dashboard</a>
+                <a href="{{ url_for('employer.post_internship') }}">Post Internship</a>
+            {% elif session.get('role') == 'Student' %}
+                <a href="{{ url_for('student.dashboard') }}">Student Dashboard</a>
+                <a href="{{ url_for('student.my_applications') }}">My Applications</a>
+            {% endif %}
+            {% if session.get('user_id') %}
+                <a href="/logout">Logout</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

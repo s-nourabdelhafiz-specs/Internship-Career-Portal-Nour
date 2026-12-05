@@ -1,9 +1,9 @@
-import mysql.connector
 
+import mysql.connector
 from config import Config
 
 
-def get_connection():
+def get_db_connection():
     return mysql.connector.connect(
         host=Config.DB_HOST,
         port=Config.DB_PORT,
@@ -13,26 +13,33 @@ def get_connection():
     )
 
 
+def get_connection():
+    return get_db_connection()
+
+
 def fetch_all(sql, params=None):
-    """SELECT -> list of dicts."""
     conn = get_connection()
+    cursor = None
+
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(sql, params or ())
         return cursor.fetchall()
     finally:
+        if cursor:
+            cursor.close()
         conn.close()
 
 
 def fetch_one(sql, params=None):
-    """SELECT -> one dict or None."""
     rows = fetch_all(sql, params)
     return rows[0] if rows else None
 
 
 def execute(sql, params=None):
-    """INSERT / UPDATE / DELETE -> returns lastrowid. Commits on success."""
     conn = get_connection()
+    cursor = None
+
     try:
         cursor = conn.cursor()
         cursor.execute(sql, params or ())
@@ -42,4 +49,6 @@ def execute(sql, params=None):
         conn.rollback()
         raise
     finally:
+        if cursor:
+            cursor.close()
         conn.close()

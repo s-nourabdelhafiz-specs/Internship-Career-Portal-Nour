@@ -6,6 +6,7 @@ from controllers.auth_controller import auth_bp
 from controllers.internship_controller import internship_bp
 from controllers.student_controller import student_bp
 from controllers.employer_controller import employer_bp
+from controllers.admin_controller import admin_bp
 
 
 def create_app():
@@ -21,6 +22,7 @@ def create_app():
     app.register_blueprint(internship_bp)
     app.register_blueprint(student_bp)
     app.register_blueprint(employer_bp)
+    app.register_blueprint(admin_bp)
 
     @app.route("/")
     def home():

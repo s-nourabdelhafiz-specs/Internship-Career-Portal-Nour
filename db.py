@@ -13,17 +13,21 @@ def get_db_connection():
     )
 
 
-get_connection = get_db_connection
+def get_connection():
+    return get_db_connection()
 
 
 def fetch_all(sql, params=None):
     conn = get_connection()
+    cursor = None
+
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(sql, params or ())
         return cursor.fetchall()
     finally:
-        cursor.close()
+        if cursor:
+            cursor.close()
         conn.close()
 
 
@@ -34,6 +38,8 @@ def fetch_one(sql, params=None):
 
 def execute(sql, params=None):
     conn = get_connection()
+    cursor = None
+
     try:
         cursor = conn.cursor()
         cursor.execute(sql, params or ())
@@ -43,5 +49,6 @@ def execute(sql, params=None):
         conn.rollback()
         raise
     finally:
-        cursor.close()
+        if cursor:
+            cursor.close()
         conn.close()

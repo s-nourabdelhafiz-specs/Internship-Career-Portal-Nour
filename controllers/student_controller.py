@@ -1,7 +1,13 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+
+from flask import (
+    Blueprint, render_template, request,
+    redirect, url_for, session, flash
+)
+
 from models.application import Application, get_student_applications
 from models.internship import Internship
 from models.student import get_student_by_user_id, update_student
+
 
 student_bp = Blueprint("student", __name__, url_prefix="/student")
 
@@ -9,30 +15,38 @@ student_bp = Blueprint("student", __name__, url_prefix="/student")
 def get_current_student():
     if session.get("role") != "Student":
         return None
+
     user_id = session.get("user_id")
+
     if not user_id:
         return None
+
     student = get_student_by_user_id(user_id)
+
     if student:
         session["student_id"] = student["student_id"]
+
     return student
 
 
 @student_bp.route("/dashboard")
 def dashboard():
     student = get_current_student()
+
     if not student:
         flash("Please log in as a student.", "error")
-        return redirect("/login")
+        return redirect(url_for("auth.login"))
+
     return render_template("student_dashboard.html", student=student)
 
 
 @student_bp.route("/edit-profile", methods=["GET", "POST"])
 def edit_profile():
     student = get_current_student()
+
     if not student:
         flash("Please log in as a student.", "error")
-        return redirect("/login")
+        return redirect(url_for("auth.login"))
 
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
@@ -53,8 +67,9 @@ def edit_profile():
             major,
             graduation_year,
             skills,
-            cv_link,
+            cv_link
         )
+
         flash("Profile updated successfully.", "success")
         return redirect(url_for("student.dashboard"))
 
@@ -62,40 +77,65 @@ def edit_profile():
 
 
 @student_bp.route("/my-applications")
+@student_bp.route("/my-applications", endpoint="track_applications")
 def my_applications():
     student = get_current_student()
+
     if not student:
         flash("Please log in as a student.", "error")
-        return redirect("/login")
+        return redirect(url_for("auth.login"))
 
     applications = get_student_applications(student["student_id"])
-    return render_template("my_applications.html", applications=applications)
+
+    return render_template(
+        "my_applications.html",
+        applications=applications
+    )
 
 
 @student_bp.route("/apply/<int:posting_id>", methods=["GET", "POST"])
 def apply(posting_id):
     student = get_current_student()
+
     if not student or not student.get("student_id"):
         flash("Please log in as a student to apply.", "error")
-        return redirect("/login")
+        return redirect(url_for("auth.login"))
 
     student_id = student["student_id"]
     internship = Internship.get_by_id(posting_id)
+
     if not internship:
         flash("Internship not found.", "error")
         return redirect(url_for("student.dashboard"))
 
     if request.method == "POST":
         cover_letter = request.form.get("cover_letter", "").strip()
-        success, message = Application.submit(student_id, posting_id, cover_letter)
+
+        success, message = Application.submit(
+            student_id,
+            posting_id,
+            cover_letter
+        )
+
         flash(message, "success" if success else "error")
+
         if success:
             return redirect(url_for("student.my_applications"))
-        return redirect(url_for("student.apply", posting_id=posting_id))
 
-    eligible, message = Application.check_eligibility(student_id, posting_id)
+        return redirect(
+            url_for("student.apply", posting_id=posting_id)
+        )
+
+    eligible, message = Application.check_eligibility(
+        student_id,
+        posting_id
+    )
+
     if not eligible:
         flash(message, "error")
         return redirect(url_for("student.dashboard"))
 
-    return render_template("apply_internship.html", internship=internship)
+    return render_template(
+        "apply_internship.html",
+        internship=internship
+    )

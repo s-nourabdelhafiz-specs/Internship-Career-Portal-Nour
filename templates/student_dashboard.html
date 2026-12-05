@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -12,44 +11,51 @@
 
     <h3>Welcome, {{ student.full_name }}!</h3>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
     <hr>
 
     <h3>My Profile</h3>
 
     <p><strong>Full Name:</strong> {{ student.full_name }}</p>
-    <p><strong>University:</strong> {{ student.university }}</p>
-    <p><strong>Major:</strong> {{ student.major }}</p>
-    <p><strong>Graduation Year:</strong> {{ student.graduation_year }}</p>
-    <p><strong>Skills:</strong> {{ student.skills }}</p>
+    <p><strong>University:</strong> {{ student.university or 'Not provided' }}</p>
+    <p><strong>Major:</strong> {{ student.major or 'Not provided' }}</p>
+    <p><strong>Graduation Year:</strong> {{ student.graduation_year or 'Not provided' }}</p>
+    <p><strong>Skills:</strong> {{ student.skills or 'Not provided' }}</p>
+
     <p><strong>CV Link:</strong>
-        <a href="{{ student.cv_link }}">{{ student.cv_link }}</a>
+        {% if student.cv_link %}
+            <a href="{{ student.cv_link }}" target="_blank">View My CV</a>
+        {% else %}
+            Not provided
+        {% endif %}
     </p>
 
     <hr>
 
     <h3>Browse Internships</h3>
-    <p>Explore available internship opportunities.</p>
+    <p>Internship browsing will be available once this feature is integrated.</p>
 
     <h3>My Applications</h3>
     <p>Track your internship applications.</p>
 
     <br>
 
-    <a href="/edit-profile">
+    <a href="{{ url_for('student.edit_profile') }}">
         <button type="button">Edit My Profile</button>
     </a>
 
-    <a href="/internships">
-        <button type="button">Browse Internships</button>
-    </a>
-
-    <a href="/my-applications">
+    <a href="{{ url_for('student.track_applications') }}">
         <button type="button">My Applications</button>
     </a>
 
     <br><br>
 
-    <a href="/logout">Logout</a>
+    <a href="{{ url_for('auth.logout') }}">Logout</a>
 
 </body>
 </html>

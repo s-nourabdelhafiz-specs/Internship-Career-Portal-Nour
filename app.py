@@ -1,32 +1,36 @@
+
 from flask import Flask, redirect, url_for
+
 from config import Config
+from controllers.auth_controller import auth_bp
 from controllers.internship_controller import internship_bp
 from controllers.student_controller import student_bp
 from controllers.employer_controller import employer_bp
 
-app = Flask(
-    __name__,
-    template_folder="templates",
-    static_folder="static",
-)
 
-app.config.from_object(Config)
+def create_app():
+    app = Flask(
+        __name__,
+        template_folder="templates",
+        static_folder="static"
+    )
 
-app.register_blueprint(internship_bp)
-app.register_blueprint(student_bp)
-app.register_blueprint(employer_bp)
+    app.config.from_object(Config)
 
-try:
-    from controllers.auth_controller import auth_bp
     app.register_blueprint(auth_bp)
-except ImportError:
-    pass
+    app.register_blueprint(internship_bp)
+    app.register_blueprint(student_bp)
+    app.register_blueprint(employer_bp)
+
+    @app.route("/")
+    def home():
+        return redirect(url_for("auth.login"))
+
+    return app
 
 
-@app.route("/")
-def home():
-    return redirect(url_for("internship.browse"))
+app = create_app()
 
 
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)

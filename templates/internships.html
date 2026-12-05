@@ -49,15 +49,6 @@
         </select>
       </div>
 
-      <div class="field">
-        <label for="duration">Duration</label>
-        <select id="duration" name="duration">
-          <option value="">Any duration</option>
-          {% for v in options.durations %}
-            <option value="{{ v }}" {{ 'selected' if selected.duration == v }}>{{ v }}</option>
-          {% endfor %}
-        </select>
-      </div>
 
       <div class="finder-actions">
         <button type="submit" class="btn btn-primary">Search</button>
@@ -77,11 +68,11 @@
         {% for i in internships %}
           <li class="row">
             <div class="row-main">
-              <h2><a href="{{ url_for('internship.details', posting_id=i.postingID) }}">{{ i.title }}</a></h2>
-              <p class="company">{{ i.companyName }}</p>
+              <h2><a href="{{ url_for('internship.details', posting_id=i.posting_id) }}">{{ i.title }}</a></h2>
+              <p class="company">{{ i.company_name }}</p>
               <p class="tags">
                 {% if i.location %}<span class="tag">{{ i.location }}</span>{% endif %}
-                {% if i.workType %}<span class="tag tag-{{ i.workType|lower|replace('-', '') }}">{{ i.workType }}</span>{% endif %}
+                {% if i.work_type %}<span class="tag tag-{{ i.work_type|lower|replace('-', '') }}">{{ i.work_type }}</span>{% endif %}
                 {% if i.industry %}<span class="tag">{{ i.industry }}</span>{% endif %}
                 {% if i.duration %}<span class="tag">{{ i.duration }}</span>{% endif %}
               </p>
@@ -90,8 +81,8 @@
               <p class="stipend">
                 {% if i.stipend %}{{ '{:,.0f}'.format(i.stipend) }} EGP<span class="per"> stipend</span>{% else %}Stipend not listed{% endif %}
               </p>
-              <p class="deadline">Apply by {{ i.deadline.strftime('%d %b %Y') }}</p>
-              <a class="btn btn-small" href="{{ url_for('internship.details', posting_id=i.postingID) }}">View details</a>
+              <p class="deadline">{% if i.deadline %}Apply by {{ i.deadline.strftime('%d %b %Y') }}{% else %}No deadline{% endif %}</p>
+              <a class="btn btn-small" href="{{ url_for('internship.details', posting_id=i.posting_id) }}">View details</a>
             </div>
           </li>
         {% endfor %}

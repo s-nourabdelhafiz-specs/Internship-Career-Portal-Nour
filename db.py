@@ -1,3 +1,4 @@
+
 import mysql.connector
 from config import Config
 
@@ -13,3 +14,34 @@ def get_db_connection():
 
 
 get_connection = get_db_connection
+
+
+def fetch_all(sql, params=None):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(sql, params or ())
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def fetch_one(sql, params=None):
+    rows = fetch_all(sql, params)
+    return rows[0] if rows else None
+
+
+def execute(sql, params=None):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(sql, params or ())
+        conn.commit()
+        return cursor.lastrowid
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()

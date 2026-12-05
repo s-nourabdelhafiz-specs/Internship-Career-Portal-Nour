@@ -1,15 +1,15 @@
 <header class="site-header">
-  <a class="brand" href="/internships">Internship &amp; Career Portal</a>
+  <a class="brand" href="{{ nav.browse }}">Internship &amp; Career Portal</a>
   <nav aria-label="Main">
-    <a href="/internships">Internships</a>
-    <a href="/faq">FAQ</a>
+    <a href="{{ nav.browse }}">Internships</a>
+    {% if nav.faq %}<a href="{{ nav.faq }}">FAQ</a>{% endif %}
     {% if session.get('user_id') %}
-      {% if session.get('role') == 'Student' %}<a href="/student/dashboard">Dashboard</a>{% endif %}
-      {% if session.get('role') == 'Employer' %}<a href="/employer/dashboard">Dashboard</a>{% endif %}
-      <a href="/logout">Log out</a>
+      {% if session.get('role') == 'Student' and nav.student_dashboard %}<a href="{{ nav.student_dashboard }}">Dashboard</a>{% endif %}
+      {% if session.get('role') == 'Employer' and nav.employer_dashboard %}<a href="{{ nav.employer_dashboard }}">Dashboard</a>{% endif %}
+      {% if nav.logout %}<a href="{{ nav.logout }}">Log out</a>{% endif %}
     {% else %}
-      <a href="/login">Log in</a>
-      <a class="nav-cta" href="/register">Register</a>
+      {% if nav.login %}<a href="{{ nav.login }}">Log in</a>{% endif %}
+      {% if nav.register %}<a class="nav-cta" href="{{ nav.register }}">Register</a>{% endif %}
     {% endif %}
   </nav>
 </header>

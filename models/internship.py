@@ -276,14 +276,14 @@ class Internship:
             (posting_id, employer_id),
         )
         return len(rows) > 0
-    def save_internship(student_id, posting_id):
-        conn = get_db_connection()
-        conn.execute(
-        'INSERT INTO SavedInternships (studentID, postingID) VALUES (?, ?)',
-        (student_id, posting_id)
-    )
-        conn.commit()
-        conn.close()
+def save_internship(student_id,posting_id):
+    conn = get_db_connection()
+    conn.execute(
+    'INSERT INTO SavedInternships (studentID, postingID) VALUES (?, ?)',
+    (student_id, posting_id)
+)
+    conn.commit()
+    conn.close()
 
 def get_saved_internships(student_id):
     conn = get_db_connection()
@@ -291,3 +291,18 @@ def get_saved_internships(student_id):
     items = conn.execute(sql, (student_id,)).fetchall()
     conn.close()
     return items
+
+def get_all_internships():
+    conn = get_db_connection()
+    items = conn.execute('SELECT * FROM Internships').fetchall()
+    conn.close()
+    return items
+
+def update_internship_status(posting_id, status):
+    conn = get_db_connection()
+    conn.execute(
+        'UPDATE Internships SET status = ? WHERE postingID = ?',
+        (status, posting_id)
+    )
+    conn.commit()
+    conn.close()

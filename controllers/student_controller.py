@@ -99,3 +99,21 @@ def apply(posting_id):
         return redirect(url_for("student.dashboard"))
 
     return render_template("apply_internship.html", internship=internship)
+from flask import redirect, url_for, session, render_template
+from models.internship import save_internship, get_saved_internships
+
+@student_bp.route('/student/save/<int:posting_id>', methods=['POST'])
+def save_posting(posting_id):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+    save_internship(user_id, posting_id)
+    return redirect(url_for('student.saved_internships'))
+
+@student_bp.route('/student/saved')
+def saved_internships():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+    items = get_saved_internships(user_id)
+    return render_template('saved_internships.html', internships=items)

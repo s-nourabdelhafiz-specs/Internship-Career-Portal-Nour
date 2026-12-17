@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saved Internships</title>
+</head>
+<body>
+    <h2>My Saved Internships</h2>
+    <ul>
+        {% for item in internships %}
+            <li>{{ item.title }} - {{ item.status }}</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

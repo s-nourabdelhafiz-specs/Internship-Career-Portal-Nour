@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin Internships</title></head>
+<body>
+    <h2>Internships</h2>
+    <table border="1">
+        <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        {% for item in internships %}
+        <tr>
+            <td>{{ item.title }}</td>
+            <td>{{ item.status }}</td>
+            <td>
+                <form action="/admin/internship/{{ item.postingID }}/moderate" method="POST">
+                    <input type="hidden" name="status" value="Active">
+                    <button type="submit">Approve</button>
+                </form>
+                <form action="/admin/internship/{{ item.postingID }}/moderate" method="POST">
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit">Reject</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

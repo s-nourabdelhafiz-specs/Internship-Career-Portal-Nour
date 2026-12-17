@@ -275,5 +275,19 @@ class Internship:
             """,
             (posting_id, employer_id),
         )
-
         return len(rows) > 0
+    def save_internship(student_id, posting_id):
+        conn = get_db_connection()
+        conn.execute(
+        'INSERT INTO SavedInternships (studentID, postingID) VALUES (?, ?)',
+        (student_id, posting_id)
+    )
+        conn.commit()
+        conn.close()
+
+def get_saved_internships(student_id):
+    conn = get_db_connection()
+    sql = 'SELECT i.* FROM Internships i JOIN SavedInternships s ON i.postingID = s.postingID WHERE s.studentID = ?'
+    items = conn.execute(sql, (student_id,)).fetchall()
+    conn.close()
+    return items

@@ -31,3 +31,17 @@ def get_user_by_email(email):
     connection.close()
 
     return user
+def get_all_users():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM users")
+    users = cursor.fetchall()
+    conn.close()
+    return users
+
+def delete_user_by_id(user_id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM users WHERE userID = %s", (user_id,))
+    conn.commit()
+    conn.close()

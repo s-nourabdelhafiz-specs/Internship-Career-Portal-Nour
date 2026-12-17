@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Apply for Internship{% endblock %}
+{% block content %}
+<h1>Apply for Internship</h1>
+<form method="POST">
+    <label for="coverLetter">Cover Letter (Optional):</label><br>
+    <textarea id="coverLetter" name="coverLetter" rows="6" cols="45"></textarea><br><br>
+    <input type="submit" value="Submit Application">
+</form>
+{% endblock %}

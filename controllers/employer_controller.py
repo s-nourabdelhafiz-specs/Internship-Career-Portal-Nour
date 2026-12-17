@@ -120,3 +120,14 @@ def update_status(posting_id, application_id):
         flash("Application does not belong to this internship or could not be updated.", "error")
 
     return redirect(url_for("employer.view_applicants", posting_id=posting_id))
+from flask import request, redirect, url_for, session
+from models.interview import create_interview
+
+@employer_bp.route('/employer/application/<int:app_id>/interview', methods=['POST'])
+def schedule_interview(app_id):
+    if session.get('role') != 'Employer':
+        return redirect(url_for('auth.login'))
+    interview_date = request.form.get('interview_date')
+    location = request.form.get('location')
+    create_interview(app_id, interview_date, location)
+    return redirect(request.referrer or url_for('employer.dashboard'))

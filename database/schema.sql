@@ -83,3 +83,26 @@ CREATE TABLE IF NOT EXISTS Notifications (
     userID INTEGER,
     message TEXT
 );
+
+
+
+
+
+CREATE TABLE IF NOT EXISTS saved_internships (
+    save_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    posting_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_student_posting (student_id, posting_id),
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (posting_id) REFERENCES internships(posting_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    notification_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    message VARCHAR(255) NOT NULL,
+    is_read TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);

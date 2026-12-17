@@ -276,21 +276,54 @@ class Internship:
             (posting_id, employer_id),
         )
         return len(rows) > 0
-def save_internship(student_id,posting_id):
+def save_internship(student_id, posting_id):
     conn = get_db_connection()
-    conn.execute(
-    'INSERT INTO SavedInternships (studentID, postingID) VALUES (?, ?)',
-    (student_id, posting_id)
-)
-    conn.commit()
-    conn.close()
+    cursor = None
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO saved_internships (student_id, posting_id) VALUES (%s, %s)",
+            (student_id, posting_id),
+        )
+        conn.commit()
+        return True, "Internship saved successfully."
+    except Exception as exc:
+        if conn:
+            conn.rollback()
+        if "Duplicate entry" in str(exc) or "UNIQUE" in str(exc):
+            return False, "This internship is already saved."
+        raise
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
 
 def get_saved_internships(student_id):
     conn = get_db_connection()
-    sql = 'SELECT i.* FROM Internships i JOIN SavedInternships s ON i.postingID = s.postingID WHERE s.studentID = ?'
-    items = conn.execute(sql, (student_id,)).fetchall()
-    conn.close()
-    return items
+    cursor = None
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT i.posting_id, i.title, i.location, i.work_type,
+                   i.industry, i.duration, i.stipend, i.deadline,
+                   e.company_name, s.created_at AS saved_at
+            FROM saved_internships s
+            JOIN internships i ON i.posting_id = s.posting_id
+            LEFT JOIN employers e ON e.employer_id = i.employer_id
+            WHERE s.student_id = %s
+            ORDER BY s.created_at DESC
+            """,
+            (student_id,),
+        )
+        return cursor.fetchall()
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
 
 def get_all_internships():
     conn = get_db_connection()

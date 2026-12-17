@@ -14,17 +14,17 @@
 
     <header class="details-head">
       <h1>{{ internship.title }}</h1>
-      <p class="company">{{ internship.companyName }}</p>
+      <p class="company">{{ internship.company_name }}</p>
     </header>
 
     <dl class="facts">
       <div><dt>Location</dt><dd>{{ internship.location or 'Not specified' }}</dd></div>
-      <div><dt>Work type</dt><dd>{{ internship.workType or 'Not specified' }}</dd></div>
+      <div><dt>Work type</dt><dd>{{ internship.work_type or 'Not specified' }}</dd></div>
       <div><dt>Duration</dt><dd>{{ internship.duration or 'Not specified' }}</dd></div>
       <div><dt>Stipend</dt>
         <dd>{% if internship.stipend %}{{ '{:,.0f}'.format(internship.stipend) }} EGP{% else %}Not listed{% endif %}</dd></div>
       <div><dt>Industry</dt><dd>{{ internship.industry or 'Not specified' }}</dd></div>
-      <div><dt>Apply by</dt><dd>{{ internship.deadline.strftime('%d %b %Y') }}</dd></div>
+      <div><dt>Apply by</dt><dd>{% if internship.deadline %}{{ internship.deadline.strftime('%d %b %Y') }}{% else %}No deadline{% endif %}</dd></div>
     </dl>
 
     <section class="block">
@@ -46,26 +46,32 @@
     </section>
 
     <section class="block">
+      <!-- SRS UC-05 step 3: recruiter contact is displayed to Guests and Students -->
       <h2>Recruiter contact</h2>
       <p class="prose">
-        {{ internship.companyName }}<br>
-        <a href="mailto:{{ internship.contactEmail }}">{{ internship.contactEmail }}</a>
-        {% if internship.websiteURL and internship.websiteURL.startswith(('http://', 'https://')) %}
-          <br><a href="{{ internship.websiteURL }}" rel="noopener noreferrer" target="_blank">{{ internship.websiteURL }}</a>
+        {{ internship.company_name }}<br>
+        {% if internship.contact_email %}<a href="mailto:{{ internship.contact_email }}">{{ internship.contact_email }}</a>{% endif %}
+        {% if internship.website_url and internship.website_url.startswith(('http://', 'https://')) %}
+          <br><a href="{{ internship.website_url }}" rel="noopener noreferrer" target="_blank">{{ internship.website_url }}</a>
         {% endif %}
       </p>
-      {% if internship.companyDescription %}
-        <p class="prose muted">{{ internship.companyDescription }}</p>
+      {% if internship.company_description %}
+        <p class="prose muted">{{ internship.company_description }}</p>
       {% endif %}
     </section>
 
     <section class="apply-bar">
       {% if session.get('role') == 'Student' %}
-        <!-- Apply flow is implemented by Hagar (FR-09). -->
-        <a class="btn btn-primary" href="/apply/{{ internship.postingID }}">Apply now</a>
+        {% if apply_url %}
+          <a class="btn btn-primary" href="{{ apply_url }}">Apply now</a>
+        {% else %}
+          <p class="muted">Applications are not open yet.</p>
+        {% endif %}
       {% elif not session.get('user_id') %}
         <!-- UC-05 3a: guests are sent to the login page -->
-        <a class="btn btn-primary" href="/login?next={{ url_for('internship.details', posting_id=internship.postingID)|urlencode }}">Log in to apply</a>
+        {% if nav.login %}
+          <a class="btn btn-primary" href="{{ nav.login }}?next={{ request.path|urlencode }}">Log in to apply</a>
+        {% endif %}
         <p class="muted">You need a student account to apply.</p>
       {% else %}
         <p class="muted">Only student accounts can apply for internships.</p>

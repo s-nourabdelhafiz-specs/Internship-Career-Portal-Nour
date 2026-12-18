@@ -1,12 +1,3 @@
--- !! DO NOT run against the shared/existing database until the team agrees.
--- Database name used by the project: internship_portal_db  (run: USE internship_portal_db;)
--- Seed employer accounts can log in with password:  Employer@123  (BCrypt, cost 10)
--- Safe to run more than once (rows are skipped if they already exist).
---
--- Sample data for testing browse / search / filter (MySQL). No hardcoded IDs:
--- rows are linked by email / company name, and re-running will not duplicate them.
--- Uses the existing snake_case tables; no new schema is introduced.
-
 INSERT INTO users (email, password_hash, role)
 SELECT t.email, '$2b$10$1/5yIcTeZ9xbvh4VaGzLduwBuEIIvCeTsqkXunGUkvPBvXp.326X.', 'Employer'
 FROM (SELECT 'hr@abccompany.com' AS email UNION ALL SELECT 'jobs@xyzcompany.com'

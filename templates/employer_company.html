@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company profile | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/features.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+  {% from '_form_macros.html' import text_field, textarea_field %}
+  <main class="page page-narrow">
+    <h1>Company profile</h1>
+    <p class="lede">This information appears on all your internship postings.</p>
+
+    {% if errors %}<p class="flash flash-error" role="alert">Please fix the highlighted fields.</p>{% endif %}
+
+    <form class="stack" method="post" action="{{ url_for('employer_mgmt.company') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ text_field('company_name', 'Company name', values, errors, required=true, attrs='maxlength="150"') }}
+      {{ text_field('industry', 'Industry', values, errors, attrs='maxlength="100"') }}
+      {{ text_field('website_url', 'Website', values, errors, type='url', hint='Full link, e.g. https://example.com', attrs='maxlength="255"') }}
+      {{ text_field('logo_url', 'Logo link', values, errors, type='url', hint='Link to your logo image', attrs='maxlength="255"') }}
+      {{ textarea_field('description', 'About the company', values, errors, rows=6, attrs='maxlength="2000"') }}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-quiet" href="{{ url_for('employer_mgmt.postings') }}">Cancel</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

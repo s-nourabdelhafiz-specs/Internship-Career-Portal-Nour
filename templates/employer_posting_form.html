@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit internship | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/features.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+  {% from '_form_macros.html' import text_field, textarea_field, select_field %}
+  <main class="page page-narrow">
+    <p class="back"><a href="{{ url_for('employer_mgmt.postings') }}">&larr; My internships</a></p>
+    <h1>Edit internship</h1>
+
+    {% if errors %}<p class="flash flash-error" role="alert">Please fix the highlighted fields.</p>{% endif %}
+
+    <form class="stack" method="post" action="{{ url_for('employer_mgmt.edit_posting', posting_id=posting_id) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ text_field('title', 'Title', values, errors, required=true, attrs='maxlength="200"') }}
+      {{ textarea_field('description', 'Description', values, errors, required=true, rows=6, attrs='maxlength="5000"') }}
+      {{ textarea_field('requirements', 'Requirements', values, errors, rows=5, hint='One requirement per line.', attrs='maxlength="3000"') }}
+      <div class="grid-2">
+        {{ text_field('location', 'Location', values, errors, required=true, attrs='maxlength="100"') }}
+        {{ select_field('work_type', 'Work type', values, errors, work_types, required=true) }}
+        {{ text_field('industry', 'Industry', values, errors, attrs='maxlength="100"') }}
+        {{ text_field('duration', 'Duration', values, errors, hint='e.g. 3 Months', attrs='maxlength="50"') }}
+        {{ text_field('stipend', 'Stipend (EGP)', values, errors, type='number', attrs='min="0" step="0.01"') }}
+        {{ text_field('deadline', 'Application deadline', values, errors, type='date', required=true, attrs='min="' ~ today ~ '"') }}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-quiet" href="{{ url_for('employer_mgmt.postings') }}">Cancel</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

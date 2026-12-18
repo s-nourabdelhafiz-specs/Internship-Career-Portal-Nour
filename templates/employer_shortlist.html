@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortlist candidates | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/features.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+  <main class="page">
+    <h1>Shortlist candidates</h1>
+
+    <form class="finder finder-short" method="get" action="{{ url_for('shortlist.view') }}">
+      <div class="field">
+        <label for="posting_id">Internship</label>
+        <select id="posting_id" name="posting_id">
+          <option value="">All my internships</option>
+          {% for p in postings %}<option value="{{ p.posting_id }}" {{ 'selected' if selected_posting == p.posting_id }}>{{ p.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="">All</option>
+          <option value="Pending" {{ 'selected' if selected_status == 'Pending' }}>Pending</option>
+          <option value="Shortlisted" {{ 'selected' if selected_status == 'Shortlisted' }}>Shortlisted</option>
+        </select>
+      </div>
+      <div class="finder-actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        {% if is_filtered %}<a class="btn btn-quiet" href="{{ url_for('shortlist.view') }}">Reset filters</a>{% endif %}
+      </div>
+    </form>
+
+    <p class="result-count" aria-live="polite">{{ shortlisted_count }} shortlisted &middot; {{ pending_count }} pending</p>
+
+    {% if candidates %}
+      <ul class="listing">
+        {% for c in candidates %}
+          <li class="row cand">
+            <div class="row-main">
+              <h2>{{ c.full_name }}</h2>
+              <p class="company">{{ c.major or '' }}{% if c.major and c.university %} &middot; {% endif %}{{ c.university or '' }}</p>
+              <p class="muted">Applied for {{ c.title }}{% if c.applied_on %} on {{ c.applied_on.strftime('%d %b %Y') }}{% endif %}</p>
+              {% if c.skill_list %}
+                <ul class="chips chips-static" aria-label="Skills">{% for s in c.skill_list %}<li class="chip"><span>{{ s }}</span></li>{% endfor %}</ul>
+              {% endif %}
+              <p>
+                {% if c.cv_link and c.cv_link.startswith(('http://', 'https://')) %}<a href="{{ c.cv_link }}" target="_blank" rel="noopener noreferrer">View CV</a>{% endif %}
+              </p>
+              {% if c.cover_letter %}<details><summary>Cover letter</summary><p class="prose">{{ c.cover_letter }}</p></details>{% endif %}
+            </div>
+            <div class="row-actions">
+              <span class="badge badge-{{ c.status|lower }}">{{ c.status }}</span>
+              {% if c.status == 'Pending' %}
+                <form method="post" action="{{ url_for('shortlist.add_to_shortlist', application_id=c.application_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="f_posting" value="{{ selected_posting or '' }}">
+                  <input type="hidden" name="f_status" value="{{ selected_status or '' }}">
+                  <button type="submit" class="btn btn-small btn-primary">Shortlist</button>
+                </form>
+              {% elif c.status == 'Shortlisted' %}
+                <form method="post" action="{{ url_for('shortlist.remove_from_shortlist', application_id=c.application_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="f_posting" value="{{ selected_posting or '' }}">
+                  <input type="hidden" name="f_status" value="{{ selected_status or '' }}">
+                  <button type="submit" class="btn btn-small">Remove from shortlist</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <section class="empty">
+        {% if is_filtered %}
+          <h2>No candidates found</h2><p>No applicants match those filters.</p>
+          <a class="btn btn-primary" href="{{ url_for('shortlist.view') }}">Reset filters</a>
+        {% else %}
+          <h2>No applications received yet</h2><p>Applicants will appear here as students apply to your internships.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

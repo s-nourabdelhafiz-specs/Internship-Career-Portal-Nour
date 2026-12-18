@@ -276,9 +276,12 @@ class Internship:
             (posting_id, employer_id),
         )
         return len(rows) > 0
+
+
 def save_internship(student_id, posting_id):
     conn = get_db_connection()
     cursor = None
+
     try:
         cursor = conn.cursor()
         cursor.execute(
@@ -287,12 +290,16 @@ def save_internship(student_id, posting_id):
         )
         conn.commit()
         return True, "Internship saved successfully."
+
     except Exception as exc:
         if conn:
             conn.rollback()
+
         if "Duplicate entry" in str(exc) or "UNIQUE" in str(exc):
             return False, "This internship is already saved."
+
         raise
+
     finally:
         if cursor:
             cursor.close()
@@ -303,6 +310,7 @@ def save_internship(student_id, posting_id):
 def get_saved_internships(student_id):
     conn = get_db_connection()
     cursor = None
+
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
@@ -319,17 +327,20 @@ def get_saved_internships(student_id):
             (student_id,),
         )
         return cursor.fetchall()
+
     finally:
         if cursor:
             cursor.close()
         if conn:
             conn.close()
 
+
 def get_all_internships():
     conn = get_db_connection()
     items = conn.execute('SELECT * FROM Internships').fetchall()
     conn.close()
     return items
+
 
 def update_internship_status(posting_id, status):
     conn = get_db_connection()

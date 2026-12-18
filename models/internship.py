@@ -1,13 +1,3 @@
-"""Internship model - FR-05 Browse, FR-06 Search, FR-07 Filter, FR-08 View Details.
-
-Uses the project's existing connection function: db.get_db_connection().
-Tables/columns (existing project database, snake_case):
-  internships(posting_id, employer_id, title, description, requirements, location,
-              work_type, industry, duration, stipend, deadline, status)
-  employers(employer_id, user_id, company_name, logo_url, website_url, description)
-  users(user_id, email)
-All queries are parameterized (NFR-04).
-"""
 import logging
 from datetime import date, datetime
 

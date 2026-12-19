@@ -17,6 +17,9 @@
 
     <h3>Welcome, {{ student.full_name }}!</h3>
 
+    <p><a href="{{ url_for('student.saved_internships') }}">Saved Internships</a></p>
+    <p><a href="{{ url_for('student.notifications') }}">Notifications</a></p>
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
             <p class="{{ category }}">{{ message }}</p>

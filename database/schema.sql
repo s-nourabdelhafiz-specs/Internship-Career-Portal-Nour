@@ -83,22 +83,6 @@ CREATE TABLE IF NOT EXISTS interviews (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (application_id) REFERENCES applications(application_id)
 );
-CREATE TABLE IF NOT EXISTS SavedInternships (
-    saveID INTEGER PRIMARY KEY AUTOINCREMENT,
-    studentID INTEGER,
-    postingID INTEGER
-);
-
-CREATE TABLE IF NOT EXISTS Notifications (
-    notificationID INTEGER PRIMARY KEY AUTOINCREMENT,
-    userID INTEGER,
-    message TEXT
-);
-
-
-
-
-
 CREATE TABLE IF NOT EXISTS saved_internships (
     save_id INT AUTO_INCREMENT PRIMARY KEY,
     student_id INT NOT NULL,

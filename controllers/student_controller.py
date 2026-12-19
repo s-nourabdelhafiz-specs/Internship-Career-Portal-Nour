@@ -5,7 +5,8 @@ from flask import (
 )
 
 from models.application import Application, get_student_applications
-from models.internship import Internship
+from models.internship import Internship, save_internship, get_saved_internships
+from models.notification import Notification
 from models.student import get_student_by_user_id, update_student
 
 
@@ -154,21 +155,46 @@ def apply(posting_id):
         return redirect(url_for("student.dashboard"))
 
     return render_template("apply_internship.html", internship=internship)
-from flask import redirect, url_for, session, render_template
-from models.internship import save_internship, get_saved_internships
 
-@student_bp.route('/student/save/<int:posting_id>', methods=['POST'])
+
+@student_bp.route("/save/<int:posting_id>", methods=["POST"])
 def save_posting(posting_id):
-    user_id = session.get('user_id')
-    if not user_id:
-        return redirect(url_for('auth.login'))
-    save_internship(user_id, posting_id)
-    return redirect(url_for('student.saved_internships'))
+    student = get_current_student()
+    if not student:
+        flash("Please log in as a student.", "error")
+        return redirect(url_for("auth.login"))
 
-@student_bp.route('/student/saved')
+    ok, message = save_internship(student["student_id"], posting_id)
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("student.saved_internships"))
+
+
+@student_bp.route("/saved")
 def saved_internships():
-    user_id = session.get('user_id')
-    if not user_id:
-        return redirect(url_for('auth.login'))
-    items = get_saved_internships(user_id)
-    return render_template('saved_internships.html', internships=items)
+    student = get_current_student()
+    if not student:
+        flash("Please log in as a student.", "error")
+        return redirect(url_for("auth.login"))
+
+    items = get_saved_internships(student["student_id"])
+    return render_template("saved_internships.html", internships=items)
+
+
+@student_bp.route("/notifications")
+def notifications():
+    if not get_current_student():
+        flash("Please log in as a student.", "error")
+        return redirect(url_for("auth.login"))
+
+    items = Notification.get_by_user(session["user_id"])
+    return render_template("notifications.html", notifications=items)
+
+
+@student_bp.route("/notifications/<int:notification_id>/read", methods=["POST"])
+def read_notification(notification_id):
+    if not get_current_student():
+        flash("Please log in as a student.", "error")
+        return redirect(url_for("auth.login"))
+
+    Notification.mark_as_read(notification_id, session["user_id"])
+    return redirect(url_for("student.notifications"))

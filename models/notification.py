@@ -1,4 +1,4 @@
-from db import get_db_connection
+from db import fetch_one, get_db_connection
 
 
 class Notification:
@@ -63,3 +63,20 @@ class Notification:
                 cursor.close()
             if conn:
                 conn.close()
+
+    @staticmethod
+    def create_for_application(application_id, new_status):
+        row = fetch_one(
+            """
+            SELECT s.user_id, i.title
+            FROM applications a
+            JOIN students s ON s.student_id = a.student_id
+            JOIN internships i ON i.posting_id = a.posting_id
+            WHERE a.application_id = %s
+            """,
+            (application_id,),
+        )
+        if not row:
+            return None
+        message = f"Your application for {row['title']} is now {new_status}."
+        return Notification.create(row["user_id"], message)

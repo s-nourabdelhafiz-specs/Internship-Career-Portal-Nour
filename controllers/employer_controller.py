@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from models.internship import Internship
 from models.application import Application
+from models.notification import Notification
 from db import get_db_connection
 
 employer_bp = Blueprint("employer", __name__, url_prefix="/employer")
@@ -115,6 +116,7 @@ def update_status(posting_id, application_id):
 
     updated = Application.update_status(application_id, new_status, posting_id, employer_id)
     if updated:
+        Notification.create_for_application(application_id, new_status)
         flash(f"Application status updated to {new_status}.", "success")
     else:
         flash("Application does not belong to this internship or could not be updated.", "error")

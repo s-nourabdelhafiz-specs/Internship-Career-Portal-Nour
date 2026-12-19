@@ -1,6 +1,10 @@
 
 import logging
 import sqlite3
+from repositories.internship_repository import (
+    get_all_internships,
+    update_internship_status,
+)
 from datetime import date, datetime
 
 from db import get_db_connection
@@ -423,48 +427,6 @@ def get_saved_internships(student_id):
             rows = [dict(zip(columns, row)) for row in rows]
 
         return rows
-
-    finally:
-        if cursor is not None:
-            cursor.close()
-
-        conn.close()
-
-
-def get_all_internships():
-    return fetch_all(
-        """
-        SELECT *
-        FROM internships
-        ORDER BY posting_id DESC
-        """
-    )
-
-
-def update_internship_status(posting_id, status):
-    conn = get_db_connection()
-    cursor = None
-
-    try:
-        cursor = conn.cursor()
-
-        cursor.execute(
-            _prepare_sql(
-                conn,
-                """
-                UPDATE internships
-                SET status = %s
-                WHERE posting_id = %s
-                """
-            ),
-            (status, posting_id),
-        )
-
-        conn.commit()
-
-    except Exception:
-        conn.rollback()
-        raise
 
     finally:
         if cursor is not None:

@@ -1,3 +1,4 @@
+"""Shortlist Candidates (employer): review applicants and shortlist / un-shortlist them."""
 import logging
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,

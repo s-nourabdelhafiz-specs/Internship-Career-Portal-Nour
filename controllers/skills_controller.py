@@ -1,3 +1,4 @@
+"""Skills Management (student): view, add and remove skills."""
 import logging
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,

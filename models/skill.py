@@ -65,6 +65,35 @@ class Skill:
         return result
 
     @staticmethod
+    def edit(user_id, old_name, new_name):
+        """Rename an existing skill. Returns: ok | not_found | invalid | duplicate | unchanged."""
+        current = Skill.list_for_user(user_id)
+        if current is None:
+            raise LookupError("student profile not found")
+
+        old_clean = " ".join((old_name or "").split())
+        new_clean = " ".join((new_name or "").split())
+
+        if not new_clean or len(new_clean) > MAX_LEN or not _VALID.match(new_clean):
+            return "invalid"
+
+        idx = next((i for i, s in enumerate(current) if s.casefold() == old_clean.casefold()), None)
+        if idx is None:
+            return "not_found"
+
+        if current[idx] == new_clean:
+            return "unchanged"
+
+        # Case-insensitive duplicate check against all OTHER skills
+        if any(i != idx and s.casefold() == new_clean.casefold() for i, s in enumerate(current)):
+            return "duplicate"
+
+        updated = list(current)
+        updated[idx] = new_clean
+        _save(user_id, updated)
+        return "ok"
+
+    @staticmethod
     def remove(user_id, name):
         """Remove one skill. Returns True if it was there."""
         current = Skill.list_for_user(user_id)

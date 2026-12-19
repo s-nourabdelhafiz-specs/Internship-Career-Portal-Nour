@@ -1,4 +1,4 @@
-"""Skills Management (student): view, add and remove skills."""
+"""Skills Management (student): view, add, edit and remove skills."""
 import logging
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
@@ -57,6 +57,35 @@ def add():
               + ", ".join(result["invalid"]) + ".", "warning")
     if result["limit_reached"]:
         flash(f"You can keep up to {MAX_SKILLS} skills. Remove one to add another.", "warning")
+    return redirect(url_for("skills.manage"))
+
+
+@skills_bp.route("/student/skills/edit", methods=["POST"])
+@role_required("Student")
+def edit():
+    verify_csrf()
+    old_name = request.form.get("old_skill", "")
+    new_name = request.form.get("new_skill", "")
+    if not new_name.strip():
+        flash("Skill name cannot be empty.", "warning")
+        return redirect(url_for("skills.manage"))
+    try:
+        status = Skill.edit(session["user_id"], old_name, new_name)
+    except LookupError:
+        abort(404)
+    except Exception:
+        log.exception("Could not edit skill for user %s", session["user_id"])
+        flash("We couldn't update that skill. Please try again.", "error")
+        return redirect(url_for("skills.manage"))
+
+    messages = {
+        "ok": ("Skill updated.", "success"),
+        "unchanged": ("No changes made to the skill.", "warning"),
+        "duplicate": ("That skill is already in your list.", "warning"),
+        "invalid": ("Invalid skill name (use letters, numbers, spaces and + # . / & -, max 40 characters).", "warning"),
+        "not_found": ("That skill was not in your list.", "warning"),
+    }
+    flash(*messages[status])
     return redirect(url_for("skills.manage"))
 
 

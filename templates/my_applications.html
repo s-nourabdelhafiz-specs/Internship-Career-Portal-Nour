@@ -1,9 +1,14 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Applications</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
     <h1>My Applications</h1>
@@ -12,19 +17,20 @@
 
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-            <p>{{ message }}</p>
+            <p class="{{ category }}">{{ message }}</p>
         {% endfor %}
     {% endwith %}
 
     {% if applications %}
 
-        <table border="1" cellpadding="10">
+        <table>
 
             <tr>
                 <th>Internship Title</th>
                 <th>Company Name</th>
                 <th>Applied At</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
 
             {% for application in applications %}
@@ -34,6 +40,18 @@
                 <td>{{ application.company_name }}</td>
                 <td>{{ application.applied_at }}</td>
                 <td>{{ application.status }}</td>
+
+                <td>
+                    {% if application.status == 'Pending' %}
+                        <form method="POST" action="{{ url_for('student.withdraw_application', application_id=application.application_id) }}">
+                            <button type="submit" onclick="return confirm('Are you sure you want to withdraw this application?')">
+                                Withdraw
+                            </button>
+                        </form>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
             </tr>
 
             {% endfor %}
@@ -42,17 +60,19 @@
 
     {% else %}
 
-        <p>You have not applied for any internships yet.</p>
+        <div class="card">
+            <p>You have not applied for any internships yet.</p>
+        </div>
 
     {% endif %}
 
-    <br>
+    <p>
+        <a href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
+    </p>
 
-    <a href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
-
-    <br><br>
-
-    <a href="{{ url_for('auth.logout') }}">Logout</a>
+    <p>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </p>
 
 </body>
 </html>

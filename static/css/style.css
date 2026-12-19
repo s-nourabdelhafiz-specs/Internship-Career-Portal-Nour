@@ -1,0 +1,237 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6fb;
+    color: #263238;
+    line-height: 1.6;
+    padding: 30px;
+}
+
+h1 {
+    color: #243b64;
+    margin-bottom: 20px;
+    font-size: 30px;
+}
+
+h2 {
+    color: #344e75;
+    margin: 20px 0 15px;
+}
+
+h3 {
+    color: #344e75;
+    margin-bottom: 12px;
+}
+
+p {
+    margin-bottom: 12px;
+}
+
+/* Forms */
+
+form {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    max-width: 500px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 15px;
+    border: 1px solid #ccd3df;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #4267a5;
+}
+
+/* Buttons */
+
+button {
+    background-color: #294b7a;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background-color: #1d3659;
+}
+
+/* Links */
+
+a {
+    color: #315c91;
+    text-decoration: none;
+    margin-right: 10px;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Tables */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    margin: 20px 0;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #dce1e8;
+    text-align: left;
+}
+
+th {
+    background-color: #294b7a;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background-color: #f1f4f9;
+}
+
+/* Messages */
+
+.error {
+    color: #c62828;
+    font-size: 12px;
+}
+
+.success {
+    color: #237a45;
+    font-size: 13px;
+}
+
+.flash-wrap {
+    margin: 20px 0;
+}
+
+.flash {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.flash-success {
+    background-color: #e5f5e9;
+    color: #237a45;
+    border: 1px solid #b8e0c2;
+}
+
+.flash-error {
+    background-color: #fdeaea;
+    color: #c62828;
+    border: 1px solid #f3bcbc;
+}
+
+/* Cards */
+
+.card {
+    background-color: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Website Header */
+
+.site-header {
+    background-color: #243b64;
+    padding: 18px 25px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.site-header .brand {
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    margin-right: 20px;
+}
+
+.site-header nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.site-header nav a {
+    color: white;
+    margin: 0;
+    font-size: 14px;
+}
+
+.site-header nav a:hover {
+    color: #cbdaf3;
+}
+
+.site-header nav .nav-cta {
+    background-color: white;
+    color: #243b64;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.site-header nav .nav-cta:hover {
+    background-color: #e7edf7;
+    text-decoration: none;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    .site-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .site-header nav {
+        gap: 12px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+}

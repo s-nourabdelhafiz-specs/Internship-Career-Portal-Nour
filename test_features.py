@@ -6,7 +6,7 @@ import tempfile
 from datetime import date, timedelta
 from unittest.mock import patch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
 from flask import Flask  # noqa: E402
@@ -81,6 +81,8 @@ def make_client(role=None, uid=None):
     app = Flask(__name__, template_folder=os.path.join(ROOT, "templates"),
                 static_folder=os.path.join(ROOT, "static"))
     app.config["SECRET_KEY"] = "test"
+
+    app.context_processor(lambda: {"nav": {"browse": "/internships"}})
     for bp in (internship_bp, skills_bp, shortlist_bp, employer_mgmt_bp):
         app.register_blueprint(bp)
     client = app.test_client()

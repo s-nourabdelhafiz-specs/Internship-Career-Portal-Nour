@@ -1,83 +1,95 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Student Profile</title>
-</head>
-<body>
+{% extends "base.html" %}
 
+{% block title %}Edit Student Profile{% endblock %}
+
+{% block content %}
+
+<div class="card">
     <h1>Edit My Profile</h1>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
+        {% if messages %}
+            <div class="flash-wrap">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
     {% endwith %}
 
     <form action="{{ url_for('student.edit_profile') }}" method="POST">
 
-        <label>Full Name:</label>
-        <input
-            type="text"
-            name="full_name"
-            value="{{ student.full_name }}"
-            required
-        >
+        <div class="form-group">
+            <label for="full_name">Full Name:</label>
+            <input
+                type="text"
+                id="full_name"
+                name="full_name"
+                value="{{ student.full_name }}"
+                required
+            >
+        </div>
 
-        <br><br>
+        <div class="form-group">
+            <label for="university">University:</label>
+            <input
+                type="text"
+                id="university"
+                name="university"
+                value="{{ student.university or '' }}"
+            >
+        </div>
 
-        <label>University:</label>
-        <input
-            type="text"
-            name="university"
-            value="{{ student.university or '' }}"
-        >
+        <div class="form-group">
+            <label for="major">Major:</label>
+            <input
+                type="text"
+                id="major"
+                name="major"
+                value="{{ student.major or '' }}"
+            >
+        </div>
 
-        <br><br>
+        <div class="form-group">
+            <label for="graduation_year">Graduation Year:</label>
+            <input
+                type="number"
+                id="graduation_year"
+                name="graduation_year"
+                value="{{ student.graduation_year or '' }}"
+            >
+        </div>
 
-        <label>Major:</label>
-        <input
-            type="text"
-            name="major"
-            value="{{ student.major or '' }}"
-        >
+        <div class="form-group">
+            <label for="skills">Skills:</label>
+            <input
+                type="text"
+                id="skills"
+                name="skills"
+                value="{{ student.skills or '' }}"
+            >
+        </div>
 
-        <br><br>
-
-        <label>Graduation Year:</label>
-        <input
-            type="number"
-            name="graduation_year"
-            value="{{ student.graduation_year or '' }}"
-        >
-
-        <br><br>
-
-        <label>Skills:</label>
-        <input
-            type="text"
-            name="skills"
-            value="{{ student.skills or '' }}"
-        >
-
-        <br><br>
-
-        <label>CV Link:</label>
-        <input
-            type="url"
-            name="cv_link"
-            value="{{ student.cv_link or '' }}"
-        >
-
-        <br><br>
+        <div class="form-group">
+            <label for="cv_link">CV Link:</label>
+            <input
+                type="url"
+                id="cv_link"
+                name="cv_link"
+                value="{{ student.cv_link or '' }}"
+            >
+        </div>
 
         <button type="submit">Save Changes</button>
 
     </form>
 
-    <br>
+    <p>
+        <a href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
+    </p>
+</div>
 
-    <a href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
-
-</body>
-</html>
+{% endblock %}

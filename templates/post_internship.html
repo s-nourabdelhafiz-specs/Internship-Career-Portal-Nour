@@ -1,39 +1,69 @@
+
 {% extends "base.html" %}
+
 {% block title %}Post Internship{% endblock %}
+
 {% block content %}
-<h1>Post New Internship</h1>
-<form method="POST">
-    <label for="title">Job Title:</label><br>
-    <input type="text" id="title" name="title" required><br><br>
 
-    <label for="industry">Industry:</label><br>
-    <input type="text" id="industry" name="industry" required><br><br>
+<div class="card">
+    <h1>Post New Internship</h1>
 
-    <label for="location">Location:</label><br>
-    <input type="text" id="location" name="location" required><br><br>
+    <p>Fill in the details below to publish a new internship opportunity.</p>
 
-    <label for="work_type">Work Type:</label><br>
-    <select id="work_type" name="work_type">
-        <option value="On-site">On-site</option>
-        <option value="Remote">Remote</option>
-        <option value="Hybrid">Hybrid</option>
-    </select><br><br>
+    <form method="POST">
 
-    <label for="duration">Duration:</label><br>
-    <input type="text" id="duration" name="duration" required><br><br>
+        <div class="form-group">
+            <label for="title">Job Title:</label>
+            <input type="text" id="title" name="title" required>
+        </div>
 
-    <label for="stipend">Stipend:</label><br>
-    <input type="number" id="stipend" name="stipend" required><br><br>
+        <div class="form-group">
+            <label for="industry">Industry:</label>
+            <input type="text" id="industry" name="industry" required>
+        </div>
 
-    <label for="deadline">Application Deadline:</label><br>
-    <input type="date" id="deadline" name="deadline" required><br><br>
+        <div class="form-group">
+            <label for="location">Location:</label>
+            <input type="text" id="location" name="location" required>
+        </div>
 
-    <label for="description">Description:</label><br>
-    <textarea id="description" name="description" rows="4" cols="40" required></textarea><br><br>
+        <div class="form-group">
+            <label for="work_type">Work Type:</label>
+            <select id="work_type" name="work_type">
+                <option value="On-site">On-site</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+            </select>
+        </div>
 
-    <label for="requirements">Requirements:</label><br>
-    <textarea id="requirements" name="requirements" rows="4" cols="40" required></textarea><br><br>
+        <div class="form-group">
+            <label for="duration">Duration:</label>
+            <input type="text" id="duration" name="duration" required>
+        </div>
 
-    <input type="submit" value="Publish Internship">
-</form>
+        <div class="form-group">
+            <label for="stipend">Stipend:</label>
+            <input type="number" id="stipend" name="stipend" required>
+        </div>
+
+        <div class="form-group">
+            <label for="deadline">Application Deadline:</label>
+            <input type="date" id="deadline" name="deadline" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" rows="4" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="requirements">Requirements:</label>
+            <textarea id="requirements" name="requirements" rows="4" required></textarea>
+        </div>
+
+        <button type="submit">Publish Internship</button>
+
+    </form>
+</div>
+
 {% endblock %}

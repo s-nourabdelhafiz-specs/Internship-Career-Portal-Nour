@@ -1,12 +1,34 @@
+
 {% extends "base.html" %}
+
 {% block title %}Apply for Internship{% endblock %}
+
 {% block content %}
-<h2>Apply for {{ internship.title }}</h2>
-<form method="POST">
-    <div>
-        <label for="cover_letter">Cover Letter</label>
-        <textarea id="cover_letter" name="cover_letter" rows="6" required placeholder="Explain why you are a good fit..."></textarea>
-    </div>
-    <button type="submit">Submit Application</button>
-</form>
+
+<div class="card">
+    <h1>Apply for Internship</h1>
+
+    <h2>{{ internship.title }}</h2>
+
+    <p>Complete the form below to submit your application.</p>
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label for="cover_letter">Cover Letter:</label>
+
+            <textarea
+                id="cover_letter"
+                name="cover_letter"
+                rows="6"
+                required
+                placeholder="Explain why you are a good fit..."
+            ></textarea>
+        </div>
+
+        <button type="submit">Submit Application</button>
+
+    </form>
+</div>
+
 {% endblock %}

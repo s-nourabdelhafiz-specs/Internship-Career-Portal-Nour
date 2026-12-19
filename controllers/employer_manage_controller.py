@@ -18,6 +18,10 @@ employer_mgmt_bp = Blueprint("employer_mgmt", __name__)
 def _inject_csrf():
     return {"csrf_token": csrf_token}
 
+@employer_mgmt_bp.context_processor
+def inject_nav_urls():
+    return {"nav": {"browse": url_for("internship.browse")}}
+
 def _as_form(row, keys):
     """Row -> {field: text} for pre-filling a form (None becomes '')."""
     return {k: ("" if row.get(k) is None else str(row[k])) for k in keys}

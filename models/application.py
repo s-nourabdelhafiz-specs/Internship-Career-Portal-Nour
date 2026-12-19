@@ -1,3 +1,4 @@
+
 from datetime import date, datetime
 import mysql.connector
 from db import get_db_connection
@@ -105,6 +106,34 @@ class Application:
         except Exception as exc:
             conn.rollback()
             return False, f"Failed to submit application: {exc}"
+        finally:
+            cursor.close()
+            conn.close()
+
+    @staticmethod
+    def withdraw(application_id, student_id):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        try:
+            query = """
+                UPDATE applications
+                SET status = 'Withdrawn'
+                WHERE application_id = %s
+                  AND student_id = %s
+                  AND status = 'Pending'
+            """
+            cursor.execute(query, (application_id, student_id))
+
+            if cursor.rowcount > 0:
+                conn.commit()
+                return True, "Application withdrawn successfully."
+
+            conn.rollback()
+            return False, "Application could not be withdrawn."
+
+        except Exception as exc:
+            conn.rollback()
+            return False, f"Failed to withdraw application: {exc}"
         finally:
             cursor.close()
             conn.close()

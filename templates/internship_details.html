@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,11 +47,12 @@
     </section>
 
     <section class="block">
-      <!-- SRS UC-05 step 3: recruiter contact is displayed to Guests and Students -->
       <h2>Recruiter contact</h2>
       <p class="prose">
         {{ internship.company_name }}<br>
-        {% if internship.contact_email %}<a href="mailto:{{ internship.contact_email }}">{{ internship.contact_email }}</a>{% endif %}
+        {% if internship.contact_email %}
+          <a href="mailto:{{ internship.contact_email }}">{{ internship.contact_email }}</a>
+        {% endif %}
         {% if internship.website_url and internship.website_url.startswith(('http://', 'https://')) %}
           <br><a href="{{ internship.website_url }}" rel="noopener noreferrer" target="_blank">{{ internship.website_url }}</a>
         {% endif %}
@@ -62,16 +64,18 @@
 
     <section class="apply-bar">
       {% if session.get('role') == 'Student' %}
-        <form method="post" action="{{ url_for('student.save_posting', posting_id=internship.posting_id) }}">
-          <button class="btn" type="submit">Save internship</button>
-        </form>
+        {% if save_url %}
+          <form method="post" action="{{ save_url }}">
+            <button class="btn" type="submit">Save internship</button>
+          </form>
+        {% endif %}
+
         {% if apply_url %}
           <a class="btn btn-primary" href="{{ apply_url }}">Apply now</a>
         {% else %}
           <p class="muted">Applications are not open yet.</p>
         {% endif %}
       {% elif not session.get('user_id') %}
-        <!-- UC-05 3a: guests are sent to the login page -->
         {% if nav.login %}
           <a class="btn btn-primary" href="{{ nav.login }}?next={{ request.path|urlencode }}">Log in to apply</a>
         {% endif %}

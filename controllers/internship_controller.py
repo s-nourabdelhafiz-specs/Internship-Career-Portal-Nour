@@ -1,3 +1,4 @@
+
 """Controller for internship browsing (FR-05, FR-06, FR-07, FR-08).
 
 Receives the HTTP request, asks the Model for data, picks the View.
@@ -17,9 +18,6 @@ internship_bp = Blueprint("internship", __name__)
 
 FILTER_FIELDS = ("location", "work_type", "industry")  # FR-07
 
-# Endpoints owned by teammates. The first one that exists is used, so a page
-# never crashes with BuildError while their routes are not merged yet.
-# Edit the names here if your routes are named differently.
 _NAV_ENDPOINTS = {
     "login": ("auth.login", "login"),
     "register": ("auth.register", "register"),
@@ -60,7 +58,7 @@ def browse():
             industry=selected["industry"] or None,
         )
         options = Internship.get_filter_options()
-    except Exception:  # NFR-04: user never sees a stack trace / HTTP 500 page
+    except Exception:
         log.exception("Could not load internships (q=%r, filters=%r)", keyword, selected)
         flash("We couldn't load internships right now. Please try again in a moment.", "error")
         internships, options = [], {"locations": [], "work_types": [], "industries": []}
@@ -85,10 +83,16 @@ def details(posting_id):
         flash("We couldn't load that internship. Please try again.", "error")
         return redirect(url_for("internship.browse"))
 
-    # UC-05 extension 2a: closed / expired / removed -> notice + back to the list
     if internship is None or not internship["is_open"]:
         flash("This internship has been closed or removed.", "warning")
         return redirect(url_for("internship.browse"))
 
     apply_url = _endpoint_url((_APPLY_ENDPOINT,), posting_id=posting_id)
-    return render_template("internship_details.html", internship=internship, apply_url=apply_url)
+    save_url = _endpoint_url(("student.save_posting",), posting_id=posting_id)
+
+    return render_template(
+        "internship_details.html",
+        internship=internship,
+        apply_url=apply_url,
+        save_url=save_url,
+    )

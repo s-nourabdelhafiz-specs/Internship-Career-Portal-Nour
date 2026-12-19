@@ -1,5 +1,6 @@
 
 import logging
+import sqlite3
 from datetime import date, datetime
 
 from db import get_db_connection
@@ -14,10 +15,13 @@ def _today():
 def _to_date(value):
     if value is None or value == "":
         return None
+
     if isinstance(value, datetime):
         return value.date()
+
     if isinstance(value, date):
         return value
+
     return datetime.strptime(str(value)[:10], "%Y-%m-%d").date()
 
 
@@ -25,21 +29,50 @@ def _escape_like(text):
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+def _is_sqlite(conn):
+    return isinstance(conn, sqlite3.Connection)
+
+
+def _prepare_sql(conn, sql):
+    if _is_sqlite(conn):
+        sql = sql.replace("%s", "?")
+        sql = sql.replace("CURDATE()", "DATE('now')")
+
+    return sql
+
+
 def _fetch_all(sql, params=None):
     conn = get_db_connection()
     cursor = None
 
     try:
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute(sql, params or ())
-        return cursor.fetchall()
+        try:
+            cursor = conn.cursor(dictionary=True)
+        except TypeError:
+            cursor = conn.cursor()
+
+        cursor.execute(_prepare_sql(conn, sql), params or ())
+        rows = cursor.fetchall()
+
+        if rows and not isinstance(rows[0], dict):
+            columns = [column[0] for column in cursor.description]
+            rows = [dict(zip(columns, row)) for row in rows]
+
+        return rows
+
     except Exception:
         log.exception("Database error while running internship query")
         raise
+
     finally:
         if cursor is not None:
             cursor.close()
+
         conn.close()
+
+
+def fetch_all(sql, params=None):
+    return _fetch_all(sql, params)
 
 
 class Internship:
@@ -76,7 +109,7 @@ class Internship:
 
     @staticmethod
     def _fetch_all(sql, params=None):
-        return _fetch_all(sql, params)
+        return fetch_all(sql, params)
 
     @staticmethod
     def find_active(
@@ -92,14 +125,16 @@ class Internship:
                    e.company_name, e.logo_url
             FROM internships i
             JOIN employers e ON e.employer_id = i.employer_id
-            WHERE LOWER(i.status) = 'active'
-              AND i.deadline >= %s
+            WHERE i.status = 'Active'
+              AND i.deadline IS NOT NULL
+              AND i.deadline >= CURDATE()
         """
 
-        params = [_today()]
+        params = []
 
-        if keyword:
+        if keyword and keyword.strip():
             like = f"%{_escape_like(keyword.strip())}%"
+
             sql += """
                 AND (
                     i.title LIKE %s
@@ -107,27 +142,28 @@ class Internship:
                     OR i.description LIKE %s
                 )
             """
+
             params.extend([like, like, like])
 
-        if location:
-            sql += " AND i.location = %s"
-            params.append(location)
+        if location and location.strip():
+            sql += " AND LOWER(TRIM(i.location)) = LOWER(%s)"
+            params.append(location.strip())
 
-        if work_type:
-            sql += " AND i.work_type = %s"
-            params.append(work_type)
+        if work_type and work_type.strip():
+            sql += " AND LOWER(TRIM(i.work_type)) = LOWER(%s)"
+            params.append(work_type.strip())
 
-        if industry:
-            sql += " AND i.industry = %s"
-            params.append(industry)
+        if industry and industry.strip():
+            sql += " AND LOWER(TRIM(i.industry)) = LOWER(%s)"
+            params.append(industry.strip())
 
-        if duration:
-            sql += " AND i.duration = %s"
-            params.append(duration)
+        if duration and duration.strip():
+            sql += " AND LOWER(TRIM(i.duration)) = LOWER(%s)"
+            params.append(duration.strip())
 
         sql += " ORDER BY i.deadline ASC, i.posting_id DESC"
 
-        rows = _fetch_all(sql, params)
+        rows = fetch_all(sql, params)
 
         for row in rows:
             row["deadline"] = _to_date(row["deadline"])
@@ -138,8 +174,40 @@ class Internship:
     def get_filter_options():
         options = {}
 
+        options["locations"] = [
+            "Cairo",
+            "New Cairo",
+            "Nasr City",
+            "Heliopolis",
+            "Maadi",
+            "Zamalek",
+            "Downtown Cairo",
+            "6th of October",
+            "Sheikh Zayed",
+            "Giza",
+            "Dokki",
+            "Mohandessin",
+            "Haram",
+            "Faisal",
+            "Alexandria",
+            "Mansoura",
+            "Tanta",
+            "Zagazig",
+            "Ismailia",
+            "Port Said",
+            "Suez",
+            "Damietta",
+            "Banha",
+            "Fayoum",
+            "Minya",
+            "Assiut",
+            "Sohag",
+            "Qena",
+            "Luxor",
+            "Aswan"
+        ]
+
         for key, column in (
-            ("locations", "location"),
             ("work_types", "work_type"),
             ("industries", "industry"),
             ("durations", "duration"),
@@ -147,14 +215,15 @@ class Internship:
             sql = f"""
                 SELECT DISTINCT i.{column} AS value
                 FROM internships i
-                WHERE LOWER(i.status) = 'active'
-                  AND i.deadline >= %s
+                WHERE i.status = 'Active'
+                  AND i.deadline IS NOT NULL
+                  AND i.deadline >= CURDATE()
                   AND i.{column} IS NOT NULL
                   AND i.{column} <> ''
                 ORDER BY i.{column}
             """
 
-            rows = _fetch_all(sql, [_today()])
+            rows = fetch_all(sql)
             options[key] = [row["value"] for row in rows]
 
         return options
@@ -162,9 +231,10 @@ class Internship:
     @staticmethod
     def get_by_id(posting_id):
         sql = """
-            SELECT i.posting_id, i.title, i.description, i.requirements,
-                   i.location, i.work_type, i.industry, i.duration,
-                   i.stipend, i.deadline, i.status,
+            SELECT i.posting_id, i.employer_id, i.title,
+                   i.description, i.requirements,
+                   i.location, i.work_type, i.industry,
+                   i.duration, i.stipend, i.deadline, i.status,
                    e.company_name, e.logo_url, e.website_url,
                    e.description AS company_description,
                    u.email AS contact_email
@@ -174,7 +244,7 @@ class Internship:
             WHERE i.posting_id = %s
         """
 
-        rows = _fetch_all(sql, [posting_id])
+        rows = fetch_all(sql, [posting_id])
 
         if not rows:
             return None
@@ -211,9 +281,11 @@ class Internship:
             return False, "Deadline must be in the future."
 
         conn = get_db_connection()
-        cursor = conn.cursor()
+        cursor = None
 
         try:
+            cursor = conn.cursor()
+
             query = """
                 INSERT INTO internships
                 (
@@ -225,7 +297,7 @@ class Internship:
             """
 
             cursor.execute(
-                query,
+                _prepare_sql(conn, query),
                 (
                     employer_id,
                     title,
@@ -248,12 +320,14 @@ class Internship:
             return False, f"Failed to post internship: {exc}"
 
         finally:
-            cursor.close()
+            if cursor is not None:
+                cursor.close()
+
             conn.close()
 
     @staticmethod
     def get_by_employer(employer_id):
-        rows = _fetch_all(
+        rows = fetch_all(
             """
             SELECT *
             FROM internships
@@ -267,7 +341,7 @@ class Internship:
 
     @staticmethod
     def verify_ownership(posting_id, employer_id):
-        rows = _fetch_all(
+        rows = fetch_all(
             """
             SELECT posting_id
             FROM internships
@@ -275,67 +349,125 @@ class Internship:
             """,
             (posting_id, employer_id),
         )
+
         return len(rows) > 0
+
+
 def save_internship(student_id, posting_id):
     conn = get_db_connection()
     cursor = None
+
     try:
         cursor = conn.cursor()
+
         cursor.execute(
-            "INSERT INTO saved_internships (student_id, posting_id) VALUES (%s, %s)",
+            _prepare_sql(
+                conn,
+                """
+                INSERT INTO saved_internships (student_id, posting_id)
+                VALUES (%s, %s)
+                """
+            ),
             (student_id, posting_id),
         )
+
         conn.commit()
         return True, "Internship saved successfully."
+
     except Exception as exc:
-        if conn:
-            conn.rollback()
+        conn.rollback()
+
         if "Duplicate entry" in str(exc) or "UNIQUE" in str(exc):
             return False, "This internship is already saved."
+
         raise
+
     finally:
-        if cursor:
+        if cursor is not None:
             cursor.close()
-        if conn:
-            conn.close()
+
+        conn.close()
 
 
 def get_saved_internships(student_id):
     conn = get_db_connection()
     cursor = None
+
     try:
-        cursor = conn.cursor(dictionary=True)
+        try:
+            cursor = conn.cursor(dictionary=True)
+        except TypeError:
+            cursor = conn.cursor()
+
         cursor.execute(
-            """
-            SELECT i.posting_id, i.title, i.location, i.work_type,
-                   i.industry, i.duration, i.stipend, i.deadline,
-                   e.company_name, s.created_at AS saved_at
-            FROM saved_internships s
-            JOIN internships i ON i.posting_id = s.posting_id
-            LEFT JOIN employers e ON e.employer_id = i.employer_id
-            WHERE s.student_id = %s
-            ORDER BY s.created_at DESC
-            """,
+            _prepare_sql(
+                conn,
+                """
+                SELECT i.posting_id, i.title, i.location, i.work_type,
+                       i.industry, i.duration, i.stipend, i.deadline,
+                       e.company_name, s.created_at AS saved_at
+                FROM saved_internships s
+                JOIN internships i ON i.posting_id = s.posting_id
+                LEFT JOIN employers e ON e.employer_id = i.employer_id
+                WHERE s.student_id = %s
+                ORDER BY s.created_at DESC
+                """
+            ),
             (student_id,),
         )
-        return cursor.fetchall()
+
+        rows = cursor.fetchall()
+
+        if rows and not isinstance(rows[0], dict):
+            columns = [column[0] for column in cursor.description]
+            rows = [dict(zip(columns, row)) for row in rows]
+
+        return rows
+
     finally:
-        if cursor:
+        if cursor is not None:
             cursor.close()
-        if conn:
-            conn.close()
+
+        conn.close()
+
 
 def get_all_internships():
-    conn = get_db_connection()
-    items = conn.execute('SELECT * FROM Internships').fetchall()
-    conn.close()
-    return items
+    return fetch_all(
+        """
+        SELECT *
+        FROM internships
+        ORDER BY posting_id DESC
+        """
+    )
+
 
 def update_internship_status(posting_id, status):
     conn = get_db_connection()
-    conn.execute(
-        'UPDATE Internships SET status = ? WHERE postingID = ?',
-        (status, posting_id)
-    )
-    conn.commit()
-    conn.close()
+    cursor = None
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            _prepare_sql(
+                conn,
+                """
+                UPDATE internships
+                SET status = %s
+                WHERE posting_id = %s
+                """
+            ),
+            (status, posting_id),
+        )
+
+        conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        conn.close()

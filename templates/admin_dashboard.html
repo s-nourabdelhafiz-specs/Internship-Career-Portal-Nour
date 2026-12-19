@@ -1,16 +1,64 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
+
     <h1>Admin Dashboard</h1>
 
     <h2>Welcome, Admin!</h2>
 
     <p>You are logged in successfully.</p>
 
-    <a href="{{ url_for('auth.logout') }}">Logout</a>
+    <h2>Internship Statistics</h2>
+
+    <table>
+        <tr>
+            <th>Statistic</th>
+            <th>Count</th>
+        </tr>
+
+        <tr>
+            <td>Total Internships</td>
+            <td>{{ stats.total_internships or 0 }}</td>
+        </tr>
+
+        <tr>
+            <td>Active Internships</td>
+            <td>{{ stats.active_internships or 0 }}</td>
+        </tr>
+
+        <tr>
+            <td>Total Applications</td>
+            <td>{{ stats.total_applications or 0 }}</td>
+        </tr>
+
+        <tr>
+            <td>Pending Applications</td>
+            <td>{{ stats.pending_applications or 0 }}</td>
+        </tr>
+
+        <tr>
+            <td>Accepted Applications</td>
+            <td>{{ stats.accepted_applications or 0 }}</td>
+        </tr>
+
+        <tr>
+            <td>Withdrawn Applications</td>
+            <td>{{ stats.withdrawn_applications or 0 }}</td>
+        </tr>
+    </table>
+
+    <p>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </p>
+
 </body>
 </html>

@@ -93,6 +93,24 @@ def my_applications():
     )
 
 
+@student_bp.route("/withdraw/<int:application_id>", methods=["POST"])
+def withdraw_application(application_id):
+    student = get_current_student()
+
+    if not student:
+        flash("Please log in as a student.", "error")
+        return redirect(url_for("auth.login"))
+
+    success, message = Application.withdraw(
+        application_id,
+        student["student_id"]
+    )
+
+    flash(message, "success" if success else "error")
+
+    return redirect(url_for("student.my_applications"))
+
+
 @student_bp.route("/apply/<int:posting_id>", methods=["GET", "POST"])
 def apply(posting_id):
     student = get_current_student()

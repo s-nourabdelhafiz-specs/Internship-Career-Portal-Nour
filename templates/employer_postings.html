@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My internships | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/features.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+  <main class="page">
+    <h1>My internships</h1>
+
+    {% if postings %}
+      <ul class="listing">
+        {% for p in postings %}
+          <li class="row">
+            <div class="row-main">
+              <h2><a href="{{ url_for('internship.details', posting_id=p.posting_id) }}">{{ p.title }}</a></h2>
+              <p class="tags">
+                <span class="badge badge-{{ p.status|lower }}">{{ p.status }}</span>
+                {% if p.location %}<span class="tag">{{ p.location }}</span>{% endif %}
+                {% if p.work_type %}<span class="tag">{{ p.work_type }}</span>{% endif %}
+              </p>
+              <p class="muted">
+                {{ p.applicant_count }} applicant{{ '' if p.applicant_count == 1 else 's' }}
+                &middot; {% if p.deadline %}Deadline {{ p.deadline.strftime('%d %b %Y') }}{% else %}No deadline{% endif %}
+              </p>
+            </div>
+            <div class="row-actions">
+              {% if p.status|lower == 'active' %}
+                <a class="btn btn-small" href="{{ url_for('employer_mgmt.edit_posting', posting_id=p.posting_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('employer_mgmt.close_posting', posting_id=p.posting_id) }}"
+                      onsubmit="return confirm('Close this internship? Students will no longer see it.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-small">Close</button>
+                </form>
+              {% endif %}
+              {% if p.status|lower in ('active', 'closed') %}
+                <a class="btn btn-small btn-danger" href="{{ url_for('employer_mgmt.delete_posting', posting_id=p.posting_id) }}">Delete</a>
+              {% endif %}
+              {% if nav.shortlist %}<a class="btn btn-small btn-quiet" href="{{ nav.shortlist }}?posting_id={{ p.posting_id }}">Candidates</a>{% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <section class="empty">
+        <h2>You haven't posted any internships yet</h2>
+        <p>Once you publish an internship it will appear here, where you can edit, close or delete it.</p>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

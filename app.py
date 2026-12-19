@@ -1,4 +1,6 @@
 
+import os
+
 from flask import Flask, redirect, url_for
 
 from config import Config
@@ -9,14 +11,23 @@ from controllers.employer_controller import employer_bp
 from controllers.admin_controller import admin_bp
 
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
 def create_app():
     app = Flask(
         __name__,
-        template_folder="templates",
-        static_folder="static"
+        template_folder=os.path.join(BASE_DIR, "templates"),
+        static_folder=os.path.join(BASE_DIR, "static")
     )
 
     app.config.from_object(Config)
+    
+    @app.context_processor
+    def inject_global_nav():
+        nav = {}
+        nav["browse"] = url_for("internship.browse")
+        return {"nav": nav}
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(internship_bp)

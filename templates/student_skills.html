@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My skills | Internship &amp; Career Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/internships.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/features.css') }}">
+</head>
+<body>
+  {% include '_browse_header.html' %}
+  <main class="page page-narrow">
+    <h1>My skills</h1>
+    <p class="lede">Employers see these when you apply. {{ skills|length }} of {{ max_skills }} used.</p>
+
+    <form class="skill-add" method="post" action="{{ url_for('skills.add') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="skill">Add a skill</label>
+        <input id="skill" name="skill" type="text" maxlength="200" required autocomplete="off"
+               placeholder="e.g. Python, SQL, Figma">
+        <p class="hint">Separate several skills with commas. Letters, numbers, spaces and + # . / &amp; - only, up to 40 characters each.</p>
+      </div>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+
+    {% if skills %}
+      <ul class="chips" aria-label="Your skills">
+        {% for s in skills %}
+          <li class="chip">
+            <span>{{ s }}</span>
+            <form method="post" action="{{ url_for('skills.remove') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="skill" value="{{ s }}">
+              <button type="submit" class="chip-x" aria-label="Remove {{ s }}">&times;</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <section class="empty">
+        <h2>No skills yet</h2>
+        <p>Add the tools and languages you know so employers can find a match.</p>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

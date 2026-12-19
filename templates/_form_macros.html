@@ -1,0 +1,33 @@
+{% macro text_field(name, label, values, errors, type="text", required=false, hint="", attrs="") %}
+<div class="field{{ ' has-error' if errors.get(name) }}">
+  <label for="{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name) or '' }}"
+         {% if required %}required{% endif %}
+         {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %} {{ attrs|safe }}>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-err">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro textarea_field(name, label, values, errors, required=false, rows=5, hint="", attrs="") %}
+<div class="field{{ ' has-error' if errors.get(name) }}">
+  <label for="{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}"
+            {% if required %}required{% endif %}
+            {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %} {{ attrs|safe }}>{{ values.get(name) or '' }}</textarea>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-err">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select_field(name, label, values, errors, options, required=false, placeholder="Choose...") %}
+<div class="field{{ ' has-error' if errors.get(name) }}">
+  <label for="{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <select id="{{ name }}" name="{{ name }}" {% if required %}required{% endif %}
+          {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %}>
+    <option value="">{{ placeholder }}</option>
+    {% for o in options %}<option value="{{ o }}" {{ 'selected' if values.get(name) == o }}>{{ o }}</option>{% endfor %}
+  </select>
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-err">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}

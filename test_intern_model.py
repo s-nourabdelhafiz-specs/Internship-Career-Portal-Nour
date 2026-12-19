@@ -1,3 +1,4 @@
+
 """Unit tests for query building - fake DB layer, no MySQL needed."""
 from unittest.mock import patch
 
@@ -25,7 +26,7 @@ def test_search_matches_title_and_company():
     with patch("models.internship.fetch_all", side_effect=_capture(calls)):
         Internship.find_active(keyword="abc")
     sql, params = calls[0]
-    assert "i.title LIKE" in sql and "e.companyName LIKE" in sql
+    assert "i.title LIKE" in sql and "e.company_name LIKE" in sql
     assert params == ["%abc%"] * 3
 
 

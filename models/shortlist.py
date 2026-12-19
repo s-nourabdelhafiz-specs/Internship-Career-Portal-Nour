@@ -1,6 +1,15 @@
+"""Shortlist Candidates - an employer marks applicants as Shortlisted / back to Pending.
+
+applications(application_id, posting_id, student_id, cover_letter, status, applied_at)
+internships(posting_id, employer_id, title, ...)   employers(employer_id, user_id, ...)
+students(student_id, user_id, full_name, university, major, skills, cv_link)
+
+Ownership (UC-17): every query is limited to the postings of the logged-in employer.
+"""
 from models._query import execute, fetch_all, to_date
 from models.skill import parse_skills
 
+# Withdrawn applications are not part of the employer's review list (UC-10).
 VISIBLE_STATUSES = ("Pending", "Shortlisted", "Accepted", "Rejected")
 FILTER_STATUSES = ("Pending", "Shortlisted")
 
@@ -70,6 +79,7 @@ class Shortlist:
             return "withdrawn"
         if current != from_status:
             return "invalid"
+        # The extra "AND status = from" protects against the student withdrawing at the same moment.
         changed = execute(
             "UPDATE applications SET status = %s WHERE application_id = %s AND status = %s",
             [to_status, application_id, from_status])

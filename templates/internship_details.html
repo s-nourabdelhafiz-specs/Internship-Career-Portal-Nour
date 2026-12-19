@@ -62,6 +62,9 @@
 
     <section class="apply-bar">
       {% if session.get('role') == 'Student' %}
+        <form method="post" action="{{ url_for('student.save_posting', posting_id=internship.posting_id) }}">
+          <button class="btn" type="submit">Save internship</button>
+        </form>
         {% if apply_url %}
           <a class="btn btn-primary" href="{{ apply_url }}">Apply now</a>
         {% else %}

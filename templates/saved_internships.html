@@ -1,14 +1,15 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Saved Internships</title>
-</head>
-<body>
-    <h2>My Saved Internships</h2>
-    <ul>
-        {% for item in internships %}
-            <li>{{ item.title }} - {{ item.status }}</li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Saved Internships{% endblock %}
+{% block content %}
+<h2>My Saved Internships</h2>
+<ul>
+    {% for item in internships %}
+    <li>
+        <a href="{{ url_for('internship.details', posting_id=item.posting_id) }}">{{ item.title }}</a>
+        - {{ item.company_name }}, {{ item.location }}
+    </li>
+    {% else %}
+    <li>No saved internships yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

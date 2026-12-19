@@ -1,3 +1,8 @@
+"""Skills Management - a student's skills, stored in students.skills (TEXT, comma separated).
+No new table: the column already exists in the Phase 3 ER diagram.
+
+students(student_id, user_id, full_name, skills, ...)
+"""
 import re
 
 from models._query import execute, fetch_all
@@ -5,12 +10,12 @@ from models._query import execute, fetch_all
 MAX_SKILLS = 30
 MAX_LEN = 40
 
-_SPLIT = re.compile(r"[,;\n\r\u060c]+")
-_VALID = re.compile(r"^[\w+#./& -]+$")  
+_SPLIT = re.compile(r"[,;\n\r\u060c]+")      # , ; newline and the Arabic comma
+_VALID = re.compile(r"^[\w+#./& -]+$")        # letters, digits, space and + # . / & -
 
 
 def parse_skills(raw):
-
+    """'Python, sql ,Python' -> ['Python', 'sql'] (trimmed, no case-insensitive duplicates)."""
     seen, result = set(), []
     for part in _SPLIT.split(raw or ""):
         name = " ".join(part.split())

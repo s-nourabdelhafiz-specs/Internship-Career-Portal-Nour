@@ -14,7 +14,7 @@ from controllers.admin_controller import admin_bp
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-def create_app():
+def create_app(config_name="default"):
     app = Flask(
         __name__,
         template_folder=os.path.join(BASE_DIR, "templates"),
@@ -22,7 +22,12 @@ def create_app():
     )
 
     app.config.from_object(Config)
-    
+
+    if config_name == "testing":
+        app.config["TESTING"] = True
+    elif config_name == "development":
+        app.config["DEBUG"] = True
+
     @app.context_processor
     def inject_global_nav():
         nav = {}
